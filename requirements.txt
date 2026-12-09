@@ -1,0 +1,6 @@
+pandas>=1.5
+pyarrow>=10
+numpy
+matplotlib
+statsmodels
+jupyter
