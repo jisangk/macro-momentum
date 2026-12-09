@@ -1,0 +1,55 @@
+source,country,variable,release,previous,reason
+IMF_WEO,AU,CPI,S2000,F1999,inflation for 1998 moved 1.58 -> 0.85
+OECD_EO,AU,CPI,EO069,EO068,inflation for 1999 moved 0.58 -> 1.47
+OECD_EO,AU,CPI,EO070,EO069,inflation for 1999 moved 1.47 -> 0.80
+OECD_EO,AU,CPI,EO071,EO070,inflation for 2000 moved 3.21 -> 4.48
+OECD_EO,CA,CPI,EO069,EO068,measure consumption_deflator -> cpi
+OECD_EO,CA,CPI,EO070,EO069,measure cpi -> consumption_deflator
+OECD_EO,CA,CPI,EO071,EO070,inflation for 2000 moved 1.96 -> 2.73
+OECD_EO,CH,CPI,EO069,EO068,inflation for 1999 moved 0.28 -> 0.81
+OECD_EO,CH,CPI,EO070,EO069,measure cpi -> consumption_deflator
+OECD_EO,CH,CPI,EO071,EO070,inflation for 2000 moved 0.92 -> 1.56
+IMF_WEO,DE,CPI,F2003,S2003,inflation for 2001 moved 2.41 -> 1.90
+OECD_EO,DE,CPI,EO070,EO069,measure consumption_deflator -> cpi_harmonised
+OECD_EO,DE,CPI,EO072,EO071,measure cpi_harmonised -> cpi
+OECD_EO,DE,CPI,EO073,EO072,inflation for 2001 moved 2.48 -> 1.98
+OECD_EO,DE,CPI,EO078,EO077,measure cpi -> cpi_harmonised
+IMF_WEO,DK,CPI,F1998,S1998,inflation for 1996 moved 2.10 -> 2.76
+OECD_EO,DK,CPI,EO069,EO068,measure consumption_deflator -> cpi
+OECD_EO,DK,CPI,EO070,EO069,measure cpi -> cpi_harmonised
+OECD_EO,DK,CPI,EO071,EO070,measure cpi_harmonised -> cpi
+OECD_EO,EA,CPI,EO071,EO070,measure consumption_deflator -> cpi_harmonised
+OECD_EO,ES,CPI,EO069,EO068,measure consumption_deflator -> cpi
+OECD_EO,ES,CPI,EO070,EO069,measure cpi -> cpi_harmonised
+OECD_EO,ES,CPI,EO071,EO070,measure cpi_harmonised -> cpi
+OECD_EO,ES,CPI,EO083,EO082,measure cpi -> cpi_harmonised
+OECD_EO,FR,CPI,EO069,EO068,measure consumption_deflator -> cpi
+OECD_EO,FR,CPI,EO070,EO069,measure cpi -> cpi_harmonised
+OECD_EO,FR,CPI,EO071,EO070,measure cpi_harmonised -> cpi
+OECD_EO,FR,CPI,EO091,EO090,measure cpi -> cpi_harmonised
+IMF_WEO,GB,CPI,F1993,S1993,inflation for 1991 moved 5.85 -> 6.76
+IMF_WEO,GB,CPI,S2004,F2003,inflation for 2002 moved 2.20 -> 1.31
+OECD_EO,GB,CPI,EO074,EO073,measure consumption_deflator -> cpi_harmonised
+OECD_EO,GB,CPI,EO080,EO079,inflation for 2004 moved 1.34 -> 2.96
+OECD_EO,GB,CPI,EO081,EO080,inflation for 2005 moved 2.83 -> 2.05
+IMF_WEO,HK,CPI,F1998,S1998,inflation for 1996 moved 5.25 -> 5.99
+IMF_WEO,HK,CPI,S1992,F1991,inflation for 1990 moved 14.31 -> 9.70
+IMF_WEO,HK,CPI,S1998,F1997,inflation for 1996 moved 6.01 -> 5.25
+OECD_EO,IT,CPI,EO069,EO068,inflation for 1999 moved 2.15 -> 1.61
+OECD_EO,IT,CPI,EO070,EO069,measure cpi -> cpi_harmonised
+OECD_EO,IT,CPI,EO071,EO070,measure cpi_harmonised -> cpi
+OECD_EO,IT,CPI,EO091,EO090,measure cpi -> cpi_harmonised
+OECD_EO,JP,CPI,EO069,EO068,measure consumption_deflator -> cpi
+OECD_EO,JP,CPI,EO070,EO069,measure cpi -> consumption_deflator
+OECD_EO,JP,CPI,EO071,EO070,measure consumption_deflator -> cpi
+OECD_EO,NL,CPI,EO069,EO068,measure consumption_deflator -> cpi
+OECD_EO,NL,CPI,EO070,EO069,measure cpi -> cpi_harmonised
+OECD_EO,NL,CPI,EO071,EO070,measure cpi_harmonised -> cpi
+OECD_EO,NL,CPI,EO091,EO090,measure cpi -> cpi_harmonised
+IMF_WEO,NZ,CPI,S1993,F1992,inflation for 1991 moved 4.40 -> 1.68
+OECD_EO,NZ,CPI,EO071,EO070,inflation for 2000 moved 1.92 -> 2.62
+IMF_WEO,SE,CPI,F2012,S2012,inflation for 2010 moved 1.91 -> 1.16
+OECD_EO,SE,CPI,EO069,EO068,measure consumption_deflator -> cpi
+OECD_EO,SE,CPI,EO070,EO069,measure cpi -> consumption_deflator
+OECD_EO,SE,CPI,EO071,EO070,measure consumption_deflator -> cpi
+OECD_EO,US,CPI,EO071,EO070,inflation for 2000 moved 2.67 -> 3.36

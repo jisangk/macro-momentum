@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+# Jupyter
+.ipynb_checkpoints/
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+# Large raw downloads stay on Google Drive (see data/reference/p4/raw_manifest.csv)
+*.zip
+data/raw/large/
+# Secrets
+.env

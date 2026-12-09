@@ -1,0 +1,42 @@
+import sys
+import numpy as np, pandas as pd
+O = sys.argv[1]; raw = pd.read_csv(sys.argv[2])
+neer, sig = pd.read_parquet(f"{O}/fx_trade_weighted.parquet"), pd.read_parquet(f"{O}/trade_signal.parquet")
+spot, fwd, ret = (pd.read_parquet(f"{O}/{k}.parquet") for k in ["fx_spot", "fx_forward_1m", "fx_returns"])
+print("== 1. Germany splice")
+r = raw.dropna(subset=["observation_date"]).copy(); r["d"] = pd.to_datetime(r.observation_date, format="%m/%d/%y")
+both = r.dropna(subset=["CCUSSP01DEM650N", "DEXUSEU"])
+print("overlap months", len(both), "max |rel diff| OECD vs FRED", (both.CCUSSP01DEM650N / both.DEXUSEU - 1).abs().max().round(4))
+e = spot[spot.currency == "EUR"].set_index("month_end").usd_per_unit
+print("EUR/DEM Nov98, Dec98, Jan99, Feb99:", e["1998-11-30":"1999-02-28"].round(4).tolist())
+print("== 2. forward vs spot at the same month-end (F/S-1, %)")
+m = fwd.merge(spot, on=["month_end", "currency"], suffixes=("_f", "_s"))
+m["gap"] = 100 * (m.usd_per_unit_f / m.usd_per_unit_s - 1)
+print(m.groupby("currency").gap.describe()[["count", "mean", "min", "max"]].round(3).to_string())
+print("rows with |gap| > 1%:", (m.gap.abs() > 1).sum())
+print(m.loc[m.gap.abs() > 1, ["month_end", "currency", "usd_per_unit_f", "usd_per_unit_s", "gap"]].to_string())
+print("== 3. forward price dates: days before calendar month-end")
+dd = (fwd.month_end - fwd.price_date).dt.days
+print(dd.value_counts().sort_index().to_dict())
+print("== 4. annualised forward carry by decade (%, + means foreign rates higher than USD)")
+c = ret.dropna(subset=["forward_carry"]).assign(dec=lambda x: (x.month_end.dt.year // 10) * 10)
+print((c.pivot_table(index="dec", columns="currency", values="forward_carry", aggfunc="mean") * 1200).round(1).to_string())
+print("== 5. 12m change: trade-weighted index vs USD spot (corr)")
+nm = neer.pivot(index="month_end", columns="country", values="value")
+sm = spot.pivot(index="month_end", columns="country", values="usd_per_unit")
+for k in sm.columns:
+    a = np.log(nm[k]).diff(12); b = np.log(sm[k]).diff(12)
+    print(k, round(a.corr(b), 2), end="; ")
+usd = -np.log(sm).diff(12).mean(axis=1)
+print("\nUS index vs average USD strength:", round(np.log(nm["US"]).diff(12).corr(usd), 2))
+print("== 6. signal")
+print(sig.groupby("country").agg(start=("month_end", "min"), end=("month_end", "max"), n=("month_end", "size"),
+      z_sd=("signal_z", lambda v: round(v.std(), 2)), z_min=("signal_z", lambda v: round(v.min(), 2)), z_max=("signal_z", lambda v: round(v.max(), 2))).to_string())
+print("months with > 16 countries:", (sig.groupby("month_end").size() > 16).sum())
+big = sig[sig.signal_z.abs() > 4].sort_values("signal_z")
+print("|z|>4:", len(big)); print(big[["month_end", "country", "change_pct", "signal_z"]].head(12).to_string())
+print("== 7. look-ahead: neer_month always 1 month before month_end:",
+      bool(((sig.month_end - pd.offsets.MonthEnd(1)) == sig.neer_month).all()))
+print("== 8. returns: extreme monthly moves")
+print(ret.loc[ret.excess_return.abs() > 0.08, ["month_end", "currency", "spot_return", "excess_return"]].to_string())
+print(ret.groupby("currency").agg(first_fwd=("month_end", lambda x: x[ret.loc[x.index, "has_forward"]].min())).T.to_string())
