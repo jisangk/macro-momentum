@@ -94,9 +94,12 @@ comes after the method is fixed.
   `build_price_momentum()` (own TSMOM / XSMOM on the same assets and risk model). Long-short weights are divided by
   asset volatility (`ls_vol_adjust=True`; the paper's wording is unclear; False gives almost the same results).
   Portfolios need 3 assets with 36 months of returns. Composites average the portfolios that exist that month.
-- `evaluate.py`: `perf_table`, `PERIODS`, `PAPER_EXHIBIT3`, `alpha_regression` (Newey-West, 6 lags).
+- `evaluate.py`: `perf_table`, `PERIODS`, `PAPER_EXHIBIT3`, `alpha_regression` (Newey-West, 6 lags; alpha SE and 95%
+  interval), `extension_inputs()` + `alpha_table()` (the regressions of notebooks 02 and 03).
+- `robustness.py`: survey-only (Phil SPF, HM Treasury, ECB SPF) vs IMF/OECD growth signals for US, GB, EA.
 - `aqr.py`: AQR TSMOM (1985-2026-05) and VME momentum (1972; asset-class series end 2025-01), into `data/external/`.
-- `tests/` (pytest, 14 tests: weights, scaling, timing, no look-ahead). Notebooks 01 (replication), 02 (extension).
+- `tests/` (pytest, 19 tests: weights, scaling, timing, no look-ahead, intervals). Notebooks 01 (replication),
+  02 (extension), 03 (robustness, 1990-2016 only).
 
 ## First results (12 portfolios: 3 themes x equities, currencies; no monetary, bonds, rate futures)
 - Aggregate Sharpe: 1990s 0.92, 2000s 0.42, 2010-16 0.41, 1990-2016 0.62 (t 3.2); 2017-2026 -0.32. Paper 1.2.
@@ -105,6 +108,11 @@ comes after the method is fixed.
 - Extension: alpha vs own TSMOM + XSMOM, 1990-2016: aggregate 2.4%/yr (t 1.5), ex risk sentiment 0.6% (t 0.3).
   AQR factors give similar results. No significant alpha yet. Equity risk-sentiment long-short = equity XSMOM
   (same signal), so "ex risk sentiment" is the clean test.
+- Robustness (notebook 03, 1990-2016): survey growth forecasts lead IMF/OECD by 1-4 months (peak lag US 3, GB 4,
+  EA 1), but the survey signal does not earn more: directional growth Sharpe about 0 for both on US/GB/EA markets.
+  So staleness does not explain the weak growth theme there. GB survey has only 48 months (2013-2016).
+- 95% intervals of the 1990-2016 alphas all include 0; widths about +/-3.5 to 4.5% a year. Minimum detectable
+  alpha (5% test, 80% power) is 4-7% a year: the test can only rule out large alphas.
 
 ## Next tasks, in order
 1. **When P2 delivers:** `src/p2/convert_p2.py` -> `data/clean/p2_rates/` (`yields_2y`, `monetary_signal`,
@@ -113,8 +121,8 @@ comes after the method is fixed.
    portfolios; replace Steven's v1 portfolios (`p1_equities/risk_portfolios.parquet`).
 2. Fill currency returns without forwards (EUR before 1999, others before 1989) as spot return + (foreign 3m - US
    3m)/12. P1 `cash_rates` already allows this; it adds the Deutsche Mark to the 1990s currency portfolios.
-3. Check the business-cycle growth signal for equities (forecast release lags, whether IMF/OECD revisions follow
-   markets), and the cross-asset momentum benchmark (now: risk sentiment in currencies).
+3. Business-cycle growth signal: staleness checked (notebook 03, not the cause on US/GB/EA). Still open: whether
+   IMF/OECD revisions follow markets, and the cross-asset momentum benchmark (now: risk sentiment in currencies).
 4. Write-up: tables from notebooks 01 and 02; report alpha confidence intervals (tests have low power).
 5. Later (after the method is fixed): 2017-2026 out-of-sample check, including the COVID period (Mar 2020 - Dec 2021).
 
