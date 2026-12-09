@@ -16,8 +16,9 @@ Momentum*, then test the extension: does macro momentum earn alpha beyond time-s
 - `data/clean/<person>/`: parquet files, each folder has a README (data dictionary, sources, fixes, limits).
 - `src/load.py`: `load_signals()`, `load_returns()`, `panel(asset_class)`. `panel` puts signals known at month-end t
   next to `ret_next`, the excess return of month t+1. Always trade on t, earn t+1.
+- `src/portfolio.py`, `src/evaluate.py`, `src/aqr.py`: see "Code" below. Tests: `pytest -q`.
 - `src/p1`, `src/p3`, `src/p4`: scripts that built each clean folder (inputs live on the team Google Drive, not here).
-- `notebooks/00_quickstart.ipynb`: loads everything, one illustrative portfolio.
+- `notebooks/00_quickstart.ipynb`: loads everything, one illustrative portfolio. `01_portfolios`, `02_extension_alpha`.
 - Install: `pip install -r requirements.txt && pip install -e .` (setup.py, works with old pip). Check: `python src/load.py`.
 
 Conventions in every file: `month_end` = last calendar day; 2-letter country codes (GB = UK, EA = euro area);
@@ -80,23 +81,36 @@ Aggregate full sample: volatility 10.7%, correlation with US equities -0.22. Our
 forecasts), so compare the 1990s, 2000s and 2010-2016 rows. Expect somewhat weaker results: free forecasts are
 staler than Consensus Economics, which biases toward "no alpha". Out-of-sample test: 2017-2026.
 
+## Code (built 8 Dec 2026, branch `portfolios-and-benchmarks`)
+- `load.py`: business cycle is two themes, `bc_growth` and `bc_inflation` (no averaged signal any more). Each signal
+  row has `direction` (+1/-1) for directional portfolios: sign of signal_z, except risk sentiment = sign of the 12m
+  return minus the country's own expanding mean (24 months first).
+- `portfolio.py`: `SIGNS`, `build()` (all portfolios + composites; returns columns (asset_class, theme, kind)),
+  `build_price_momentum()` (own TSMOM / XSMOM on the same assets and risk model). Long-short weights are divided by
+  asset volatility (`ls_vol_adjust=True`; the paper's wording is unclear; False gives almost the same results).
+  Portfolios need 3 assets with 36 months of returns. Composites average the portfolios that exist that month.
+- `evaluate.py`: `perf_table`, `PERIODS`, `PAPER_EXHIBIT3`, `alpha_regression` (Newey-West, 6 lags).
+- `aqr.py`: AQR TSMOM (1985-2026-05) and VME momentum (1972; asset-class series end 2025-01), into `data/external/`.
+- `tests/` (pytest, 14 tests: weights, scaling, timing, no look-ahead). Notebooks 01 (replication), 02 (extension).
+
+## First results (12 portfolios: 3 themes x equities, currencies; no monetary, bonds, rate futures)
+- Aggregate Sharpe: 1990s 0.92, 2000s 0.42, 2010-16 0.41, 1990-2016 0.62 (t 3.2); 2017-2026 -0.32. Paper 1.2.
+- Trade and risk sentiment work (1990-2016 Sharpe 0.46, 0.57). Business cycle is weak (0.09), mainly because
+  equity growth has the wrong sign in most periods; inflation works in the 1990s. Free forecasts are a likely cause.
+- Extension: alpha vs own TSMOM + XSMOM, 1990-2016: aggregate 2.4%/yr (t 1.5), ex risk sentiment 0.6% (t 0.3).
+  AQR factors give similar results. No significant alpha yet. Equity risk-sentiment long-short = equity XSMOM
+  (same signal), so "ex risk sentiment" is the clean test.
+
 ## Next tasks, in order
-1. **Fix the business-cycle signal in `load.py`.** It now averages GDP and CPI z-scores into one `business_cycle`
-   signal. That is wrong for equities (growth +, inflation -). Expose `bc_growth` and `bc_inflation` as separate
-   themes (from `p4_business_cycle/business_cycle_signal.parquet`, column `variable` = GDP / CPI).
-2. **`src/portfolio.py`** (reusable, tested): sign table, long-short and directional weights, 36-month covariance
-   risk model, 10% volatility scaling, combination into asset-class / theme / aggregate portfolios. Weights at t
-   earn returns of t+1. Require 36 months of returns before an asset enters.
-3. **`notebooks/01_portfolios.ipynb`**: the 12 buildable portfolios (+ growth/inflation split), performance by
-   1990s / 2000s / 2010-2016 / 2017-2026, Sharpe, t-stat (about Sharpe x sqrt(years)), compared with the table above.
-4. **Extension benchmarks:** own TSMOM (sign of 12m return) and XSMOM (rank of 12m return) on the same assets;
-   robustness with AQR's free data library ("Time Series Momentum: Factors, Monthly" from 1985; "Value and Momentum
-   Everywhere: Factors, Monthly" from 1972). Regress macro momentum returns on them; report alpha and t-stats.
-5. **When P2 delivers:** `src/p2/convert_p2.py` -> `data/clean/p2_rates/` (`yields_2y`, `monetary_signal`,
+1. **When P2 delivers:** `src/p2/convert_p2.py` -> `data/clean/p2_rates/` (`yields_2y`, `monetary_signal`,
    `bond_returns`, `rate_futures_returns`), same conventions; euro short-rate future = `EA`, Bund = `DE`; add to
-   `load_signals` / `load_returns`; fill currency returns without forwards (EUR before 1999, others before 1989)
-   as spot return + (foreign 3m - US 3m)/12 using P1 `cash_rates`; rebuild all 32 portfolios; replace Steven's v1
-   portfolios (`p1_equities/risk_portfolios.parquet` uses rough return estimates for non-equity classes).
+   `load_signals` / `load_returns` (asset classes `bonds`, `short_rates`; `build()` picks them up); rebuild all 32
+   portfolios; replace Steven's v1 portfolios (`p1_equities/risk_portfolios.parquet`).
+2. Fill currency returns without forwards (EUR before 1999, others before 1989) as spot return + (foreign 3m - US
+   3m)/12. P1 `cash_rates` already allows this; it adds the Deutsche Mark to the 1990s currency portfolios.
+3. Check the business-cycle growth signal for equities (forecast release lags, whether IMF/OECD revisions follow
+   markets), and the cross-asset momentum benchmark (now: risk sentiment in currencies).
+4. Write-up: tables from notebooks 01 and 02; report alpha confidence intervals (tests have low power).
 
 ## Known data limits (details in each data README)
 - P4: signal starts 1990-02 (IMF usable from 1990-06; earlier months OECD only). Hong Kong uses the IMF only and

@@ -25,12 +25,17 @@ notebook kernel. On a Mac, `pip` alone is often not found until the environment 
 ```python
 from load import load_signals, load_returns, panel
 
-sig = load_signals()        # month_end, country, theme, signal_z
+sig = load_signals()        # month_end, country, theme, signal_z, direction
 ret = load_returns()        # month_end, country, asset_class, excess_return
 eq = panel("equities")      # signals at month t + ret_next (return of month t+1)
+
+from portfolio import build, build_price_momentum
+res = build()               # every macro momentum portfolio the data allows; res.returns[asset_class, theme, kind]
 ```
 
-Start with `notebooks/00_quickstart.ipynb`.
+Start with `notebooks/00_quickstart.ipynb`, then `01_portfolios.ipynb` (replication against the paper) and
+`02_extension_alpha.ipynb` (alpha against TSMOM / XSMOM; downloads AQR's free factors to `data/external/` on first run).
+Tests: `pytest -q`.
 
 **On WRDS:** open a terminal in WRDS JupyterHub (or SSH to the WRDS Cloud) and run the same commands. The
 repository is private, so git asks for your GitHub username and a personal access token
@@ -40,7 +45,7 @@ repository is private, so git asks for your GitHub username and a personal acces
 
 | Theme / asset class | Owner | Status | Files |
 |---|---|---|---|
-| Business-cycle signal | P4 | Done | `data/clean/p4_business_cycle/` |
+| Business-cycle signals (growth, inflation) | P4 | Done | `data/clean/p4_business_cycle/` |
 | International-trade signal | P3 | Done | `data/clean/p3_currencies/trade_signal.parquet` |
 | Risk-sentiment signal | P1 | Done | `data/clean/p1_equities/risk_signal.parquet` |
 | Monetary-policy signal | P2 | **Waiting for data** | - |
@@ -64,8 +69,13 @@ data/
   reference/             audits, release-date tables, signal breaks, P4 raw-file manifest
 src/
   load.py                shared loader (load_signals, load_returns, panel)
+  portfolio.py           sign table, long-short / directional weights, 36-month risk model, 10% scaling, composites,
+                         own TSMOM / XSMOM benchmarks
+  evaluate.py            performance by period, the paper's Exhibit 3 numbers, Newey-West alpha regressions
+  aqr.py                 AQR data library momentum factors (downloaded, not in Git)
   p1/ p3/ p4/            the scripts that built each person's clean files
-notebooks/               analysis notebooks (start with 00_quickstart.ipynb)
+tests/                   pytest tests for portfolio.py and evaluate.py
+notebooks/               00_quickstart, 01_portfolios (replication), 02_extension_alpha (extension)
 ```
 
 Each `data/clean/*/README.md` is the data dictionary for that folder: columns, sources, what was fixed, known limits.
@@ -83,7 +93,10 @@ Each `data/clean/*/README.md` is the data dictionary for that folder: columns, s
 
 **Signs are not built in.** Each `signal_z` is the raw direction of its measure (trade: positive = currency got
 stronger; risk sentiment: positive = equities went up). The paper's direction per asset class (for example,
-short bonds when growth forecasts rise) belongs in the portfolio code.
+short bonds when growth forecasts rise) is `portfolio.SIGNS`.
+
+The business cycle comes as two themes, `bc_growth` and `bc_inflation`: they have opposite signs for equities, so
+the paper builds a growth portfolio and an inflation portfolio and averages the two portfolios.
 
 ## Known limits
 
