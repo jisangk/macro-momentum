@@ -33,7 +33,7 @@ Conventions in every file: `month_end` = last calendar day; 2-letter country cod
 | Risk-sentiment signal (12m compounded equity excess return) | P1 | done | 16, 1972-2026 |
 | Monetary signal (1y change in 2y yield; 3m rate before 1992) | P2 | **waiting** | - |
 | Equity excess returns | P1 | done | 15 markets, 1970-2026 (most from 1975) |
-| Currency excess returns (1m forward based; EUR coded EA) | P3 | done | 8, forwards from 1989 (AUD 1984, EUR 1999) |
+| Currency excess returns (1m forward based; EUR coded EA) | P3 | done | 8, forwards from 1989 (AUD 1984, EUR 1999); DM 1990-98 filled (below) |
 | Bond and short-rate returns | P2 | **waiting** | - |
 
 Buildable now: 3 themes x 2 asset classes = 12 of the 32 portfolios. P2 brief (what they must send) is on Drive.
@@ -98,14 +98,19 @@ comes after the method is fixed.
   interval), `extension_inputs()` + `alpha_table()` (the regressions of notebooks 02 and 03).
 - `robustness.py`: survey-only (Phil SPF, HM Treasury, ECB SPF) vs IMF/OECD growth signals for US, GB, EA.
 - `aqr.py`: AQR TSMOM (1985-2026-05) and VME momentum (1972; asset-class series end 2025-01), into `data/external/`.
-- `tests/` (pytest, 19 tests: weights, scaling, timing, no look-ahead, intervals). Notebooks 01 (replication),
+- Deutsche Mark (EUR / EA) 1990-01 to 1998-12: `load.fill_fx_from_rates` fills the 108 months without a forward
+  as (1 + spot return) x (1 + carry) - 1, carry from the DE - US 3m cash rates of month t-1 (P1 `cash_rates`);
+  `return_basis` labels it. Check on all forward months 1989-2026: correlation 0.995-0.997 with forward returns,
+  bias +0.0 to +0.5%/yr (EUR +0.4%). `load_returns(fill_fx=False)` turns it off. The DM trades from 1993-01.
+- `tests/` (pytest, 22 tests: weights, scaling, timing, no look-ahead, intervals, DM fill). Notebooks 01 (replication),
   02 (extension), 03 (robustness, 1990-2016 only).
 
-## First results (12 portfolios: 3 themes x equities, currencies; no monetary, bonds, rate futures)
-- Aggregate Sharpe: 1990s 0.92, 2000s 0.42, 2010-16 0.41, 1990-2016 0.62 (t 3.2); 2017-2026 -0.32. Paper 1.2.
-- Trade and risk sentiment work (1990-2016 Sharpe 0.46, 0.57). Business cycle is weak (0.09), mainly because
+## First results (12 portfolios: 3 themes x equities, currencies; no monetary, bonds, rate futures; with DM fill)
+- Aggregate Sharpe: 1990s 0.96, 2000s 0.42, 2010-16 0.41, 1990-2016 0.64 (t 3.3); 2017-2026 -0.32. Paper 1.2.
+  The DM fill raised currencies in the 1990s from 9.9% to 11.5% a year (paper 9.9%); no change after 2001.
+- Trade and risk sentiment work (1990-2016 Sharpe 0.45, 0.59). Business cycle is weak (0.11), mainly because
   equity growth has the wrong sign in most periods; inflation works in the 1990s. Free forecasts are a likely cause.
-- Extension: alpha vs own TSMOM + XSMOM, 1990-2016: aggregate 2.4%/yr (t 1.5), ex risk sentiment 0.6% (t 0.3).
+- Extension: alpha vs own TSMOM + XSMOM, 1990-2016: aggregate 2.9%/yr (t 1.8), ex risk sentiment 0.9% (t 0.5).
   AQR factors give similar results. No significant alpha yet. Equity risk-sentiment long-short = equity XSMOM
   (same signal), so "ex risk sentiment" is the clean test.
 - Robustness (notebook 03, 1990-2016): survey growth forecasts lead IMF/OECD by 1-4 months (peak lag US 3, GB 4,
@@ -119,8 +124,8 @@ comes after the method is fixed.
    `bond_returns`, `rate_futures_returns`), same conventions; euro short-rate future = `EA`, Bund = `DE`; add to
    `load_signals` / `load_returns` (asset classes `bonds`, `short_rates`; `build()` picks them up); rebuild all 32
    portfolios; replace Steven's v1 portfolios (`p1_equities/risk_portfolios.parquet`).
-2. Fill currency returns without forwards (EUR before 1999, others before 1989) as spot return + (foreign 3m - US
-   3m)/12. P1 `cash_rates` already allows this; it adds the Deutsche Mark to the 1990s currency portfolios.
+2. Done for the Deutsche Mark 1990-1998. Optional: fill earlier months (DM before 1990, other currencies before
+   their forwards) by extending `FX_FILL`, so currencies trade from 1990-01 instead of 1992-1993.
 3. Business-cycle growth signal: staleness checked (notebook 03, not the cause on US/GB/EA). Still open: whether
    IMF/OECD revisions follow markets, and the cross-asset momentum benchmark (now: risk sentiment in currencies).
 4. Write-up: tables from notebooks 01 and 02; report alpha confidence intervals (tests have low power).

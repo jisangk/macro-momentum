@@ -66,21 +66,62 @@ def load_signals():
     return out.sort_values(["theme", "country", "month_end"]).reset_index(drop=True)
 
 
-def load_returns():
+# Currency months without a forward, filled as spot return + cash-rate differential (see fill_fx_from_rates).
+# Deutsche Mark (coded EUR / EA): no DM forward in P3's delivery; the euro forward starts 1998-12.
+FX_FILL = {"EUR": ("1990-01-31", "1998-12-31")}
+
+
+def fill_fx_from_rates(fx, fill=None):
+    """Fill missing currency excess returns from spot returns and P1's cash rates (no new data).
+
+    Covered interest parity: buying the currency 1 month forward at t-1 earns
+        S(t)/F(t-1) - 1 = (1 + spot_return(t)) x (1 + carry(t)) - 1,
+        carry(t) = (1 + i_foreign(t-1)/1200) / (1 + i_US(t-1)/1200) - 1,
+    with i = the 3-month cash rate in % (P1 cash_rates; monthly averages) of month t-1, known at t-1.
+    Only the currencies and months in `fill` (default FX_FILL) are filled, and only where excess_return is missing.
+    Adds `return_basis`: "forward" or "spot + cash-rate differential".
+
+    Check (1989-2026, every month with a forward-based return, all 8 currencies): correlation with the forward-based
+    return 0.995-0.997; monthly difference std 0.2-0.3%; the cash-rate version is higher by 0.0-0.5% a year on average
+    (EUR +0.4%), because interbank rates carry small credit and term premia."""
+    fill = FX_FILL if fill is None else fill
+    fx = fx.copy()
+    fx["return_basis"] = np.where(fx.excess_return.notna(), "forward", None)
+    rates = _read("p1_equities/cash_rates.parquet").pivot_table(index="month_end", columns="country",
+                                                                 values="rate_pct")
+    prev = rates.shift(1)                      # rate of month t-1, used for the return of month t
+    for cur, (start, end) in fill.items():
+        rows = (fx.currency == cur) & fx.excess_return.isna() & fx.month_end.between(start, end)
+        country = fx.loc[rows, "country"].iloc[0] if rows.any() else None
+        if country is None:
+            continue
+        months = fx.loc[rows, "month_end"]
+        carry = ((1 + prev[country] / 1200) / (1 + prev["US"] / 1200) - 1).reindex(months).values
+        fx.loc[rows, "excess_return"] = (1 + fx.loc[rows, "spot_return"].values) * (1 + carry) - 1
+        fx.loc[rows, "forward_carry"] = carry
+        fx.loc[rows & fx.excess_return.notna(), "return_basis"] = "spot + cash-rate differential"
+    return fx
+
+
+def load_returns(fill_fx=True):
     """Monthly excess returns in long format, by asset class.
 
     equities    P1: local-currency total return minus last month's cash rate
     currencies  P3: buy the currency 1 month forward, value at spot (USD investor). The euro (Deutsche Mark
-                before 1999) is coded EA, so it lines up with the euro-area signals. Missing before forwards exist.
+                before 1999) is coded EA, so it lines up with the euro-area signals. Missing before forwards exist,
+                except the months in FX_FILL (fill_fx=True): Deutsche Mark 1990-01 to 1998-12, from the spot return
+                and the German - US cash-rate differential (see fill_fx_from_rates).
     bonds, short_rates: P2, not delivered yet
+    `return_basis` says how each return was built.
     """
     eq = _read("p1_equities/equity_returns.parquet")
-    eq = eq.assign(asset_class="equities", instrument=eq.country)[
-        ["month_end", "country", "asset_class", "instrument", "excess_return"]]
+    eq = eq.assign(asset_class="equities", instrument=eq.country, return_basis="total return - cash rate")[
+        ["month_end", "country", "asset_class", "instrument", "excess_return", "return_basis"]]
     fx = _read("p3_currencies/fx_returns.parquet")
+    fx = fill_fx_from_rates(fx, None if fill_fx else {})
     fx = fx.assign(asset_class="currencies", instrument=fx.currency,
                    country=np.where(fx.currency == "EUR", "EA", fx.country))[
-        ["month_end", "country", "asset_class", "instrument", "excess_return"]]
+        ["month_end", "country", "asset_class", "instrument", "excess_return", "return_basis"]]
     out = pd.concat([eq, fx], ignore_index=True).dropna(subset=["excess_return"])
     out["month_end"] = pd.to_datetime(out.month_end).astype("datetime64[ns]")
     return out.sort_values(["asset_class", "country", "month_end"]).reset_index(drop=True)

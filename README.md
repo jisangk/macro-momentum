@@ -50,7 +50,7 @@ repository is private, so git asks for your GitHub username and a personal acces
 | Risk-sentiment signal | P1 | Done | `data/clean/p1_equities/risk_signal.parquet` |
 | Monetary-policy signal | P2 | **Waiting for data** | - |
 | Equity returns | P1 | Done | `data/clean/p1_equities/equity_returns.parquet` |
-| Currency returns | P3 | Done (from 1984/1989; euro from 1999) | `data/clean/p3_currencies/fx_returns.parquet` |
+| Currency returns | P3 | Done (forwards from 1984/1989; Deutsche Mark 1990-98 filled from cash rates) | `data/clean/p3_currencies/fx_returns.parquet` |
 | Bond returns | P2 | **Waiting for data** | - |
 | Short-rate returns | P2 | **Waiting for data** | - |
 

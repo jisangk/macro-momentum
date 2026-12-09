@@ -59,8 +59,11 @@ portfolio code, from the paper's table of themes. It is not built into this file
 
 ## Known limits
 
-- **Euro before 1999:** no Deutsche Mark forward, so `excess_return` is missing for EUR from 1990-01 to 1998-12
-  (108 months). Fill it as spot return + (German rate - US rate)/12 once Person 2's 3-month rates arrive.
+- **Euro before 1999:** no Deutsche Mark forward, so `excess_return` is missing in this file for EUR from 1990-01
+  to 1998-12 (108 months). `load.load_returns()` fills these months from the spot return and the German - US
+  3-month cash rates of the previous month (Person 1's `cash_rates.parquet`), with `return_basis` =
+  "spot + cash-rate differential". This file is not changed. See `load.fill_fx_from_rates` for the check against
+  forward-based returns (correlation 0.995-0.997, bias +0.4% a year for EUR).
 - **Before the forwards start** (AUD 1984-01, others 1989-01): only `spot_return` exists. The same rate-difference fill applies.
 - **Two price sources:** spot is FRED (New York noon rates); forwards are Bloomberg closing prices. On a day when the
   dollar moved in the afternoon, the two differ. For example, on 2022-11-30 every forward is about 1% above spot,
