@@ -15,3 +15,5 @@ venv/
 data/raw/large/
 # Secrets
 .env
+# External data downloaded by scripts (licence terms of the provider)
+data/external/
