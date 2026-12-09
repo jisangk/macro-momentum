@@ -79,7 +79,12 @@ Free data only: business-cycle forecasts are IMF/OECD/central-bank surveys, not 
 
 Aggregate full sample: volatility 10.7%, correlation with US equities -0.22. Our sample starts 1990 (consensus-era
 forecasts), so compare the 1990s, 2000s and 2010-2016 rows. Expect somewhat weaker results: free forecasts are
-staler than Consensus Economics, which biases toward "no alpha". Out-of-sample test: 2017-2026.
+staler than Consensus Economics, which biases toward "no alpha".
+
+**Sample rule (decided 8 Dec 2026).** The replication window is **1990-2016**. **2017-2026 is out-of-sample only**:
+report it as a separate check, and never use it to choose a method, signal, parameter or robustness variant.
+Robustness work (notebook 03 and later) uses 1990-2016 only. A 2017-2026 check (for example, the COVID period)
+comes after the method is fixed.
 
 ## Code (built 8 Dec 2026, branch `portfolios-and-benchmarks`)
 - `load.py`: business cycle is two themes, `bc_growth` and `bc_inflation` (no averaged signal any more). Each signal
@@ -111,6 +116,7 @@ staler than Consensus Economics, which biases toward "no alpha". Out-of-sample t
 3. Check the business-cycle growth signal for equities (forecast release lags, whether IMF/OECD revisions follow
    markets), and the cross-asset momentum benchmark (now: risk sentiment in currencies).
 4. Write-up: tables from notebooks 01 and 02; report alpha confidence intervals (tests have low power).
+5. Later (after the method is fixed): 2017-2026 out-of-sample check, including the COVID period (Mar 2020 - Dec 2021).
 
 ## Known data limits (details in each data README)
 - P4: signal starts 1990-02 (IMF usable from 1990-06; earlier months OECD only). Hong Kong uses the IMF only and
