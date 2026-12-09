@@ -16,7 +16,7 @@ Momentum*, then test the extension: does macro momentum earn alpha beyond time-s
 - `data/clean/<person>/`: parquet files, each folder has a README (data dictionary, sources, fixes, limits).
 - `src/load.py`: `load_signals()`, `load_returns()`, `panel(asset_class)`. `panel` puts signals known at month-end t
   next to `ret_next`, the excess return of month t+1. Always trade on t, earn t+1.
-- `src/portfolio.py`, `src/evaluate.py`, `src/aqr.py`: see "Code" below. Tests: `pytest -q`.
+- `src/portfolio.py`, `src/evaluate.py`, `src/aqr.py`: see "Code" below. `src/p2/convert_p2.py`: Person 2 data. Tests: `pytest -q`.
 - `src/p1`, `src/p3`, `src/p4`: scripts that built each clean folder (inputs live on the team Google Drive, not here).
 - `notebooks/00_quickstart.ipynb`: loads everything, one illustrative portfolio. `01_portfolios`, `02_extension_alpha`.
 - Install: `pip install -r requirements.txt && pip install -e .` (setup.py, works with old pip). Check: `python src/load.py`.
@@ -25,18 +25,19 @@ Conventions in every file: `month_end` = last calendar day; 2-letter country cod
 `available_date` = first month-end a value was known; `signal_z` = signal / pooled expanding std across countries
 (data up to t only, 24 months minimum, NOT de-meaned); `is_proxy` = euro area copies Germany; returns in decimals.
 
-## Data status (8 Dec 2026)
+## Data status (9 Dec 2026)
 | Item | Owner | Status | Coverage |
 |---|---|---|---|
 | Business-cycle signal (GDP and CPI forecast changes) | P4 | done | 16 countries, 1990-02 to 2026-11 |
 | Trade signal (1y change in BIS trade-weighted FX, **positive = appreciation**) | P3 | done | 16, 1967-2026 |
 | Risk-sentiment signal (12m compounded equity excess return) | P1 | done | 16, 1972-2026 |
-| Monetary signal (1y change in 2y yield; 3m rate before 1992) | P2 | **waiting** | - |
+| Monetary signal (1y change in 2y yield; 3m rate before 1992) | P2 | done | 16, 1972-2026 (2y from 1992) |
 | Equity excess returns | P1 | done | 15 markets, 1970-2026 (most from 1975) |
 | Currency excess returns (1m forward based; EUR coded EA) | P3 | done | 8, forwards from 1989 (AUD 1984, EUR 1999) |
-| Bond and short-rate returns | P2 | **waiting** | - |
+| Bond returns (futures; yield model for AU CH DK SE) | P2 | done | 9, 1970-2026 |
+| Short-rate returns (3m rate futures, spliced to SOFR/SONIA/SARON/CORRA) | P2 | done | 7, 1986-2026; EA from 1999 |
 
-Buildable now: 3 themes x 2 asset classes = 12 of the 32 portfolios. P2 brief (what they must send) is on Drive.
+All 32 portfolios are built (`p2-rates` branch, 9 Dec 2026). P2 open questions: `data/clean/p2_rates/README.md`.
 Free data only: business-cycle forecasts are IMF/OECD/central-bank surveys, not Consensus Economics
 (correlation with consensus 0.75-0.94). Hong Kong: signals and equity returns exist; no currency position (peg).
 
@@ -101,7 +102,18 @@ comes after the method is fixed.
 - `tests/` (pytest, 19 tests: weights, scaling, timing, no look-ahead, intervals). Notebooks 01 (replication),
   02 (extension), 03 (robustness, 1990-2016 only).
 
-## First results (12 portfolios: 3 themes x equities, currencies; no monetary, bonds, rate futures)
+## Full results, 32 portfolios (9 Dec 2026, replication window 1990-2016)
+- Aggregate: 12.2% a year, Sharpe 1.06 (t 5.5); paper 13.0%, 1.2 (1970-2016). Correlation with US equities -0.22
+  (paper -0.22). By decade: 1990s 15.8 (paper 14.1), 2000s 14.0 (15.4), 2010-16 4.7 (6.5).
+- Themes: monetary 9.6 (paper 9.8), risk sentiment 8.9 (8.8), trade 6.2 (6.5), business cycle 1.0 (6.2).
+  Asset classes: equities 6.1 (8.2), currencies 8.1 (6.8), bonds 4.2 (5.6), rate futures 10.8 (8.8).
+- The business cycle still fails with all four asset classes: the one theme that does not replicate.
+- Extension, alpha vs own TSMOM + XSMOM (1990-2016, Newey-West): aggregate 7.8%/yr (t 3.6, 95% CI 3.5 to 12.0);
+  ex risk sentiment 6.2% (t 2.6, CI 1.5 to 10.8). Correlation with own TSMOM 0.46 (paper vs its trend: 0.4).
+  So the earlier "no significant alpha" came from the incomplete 12-portfolio version. AQR-factor regressions not
+  rerun yet (AQR site not reachable from the cloud workspace; run notebooks 02 and 03 locally).
+
+## Earlier results (12 portfolios: 3 themes x equities, currencies; superseded)
 - Aggregate Sharpe: 1990s 0.92, 2000s 0.42, 2010-16 0.41, 1990-2016 0.62 (t 3.2); 2017-2026 -0.32. Paper 1.2.
 - Trade and risk sentiment work (1990-2016 Sharpe 0.46, 0.57). Business cycle is weak (0.09), mainly because
   equity growth has the wrong sign in most periods; inflation works in the 1990s. Free forecasts are a likely cause.
@@ -115,10 +127,10 @@ comes after the method is fixed.
   alpha (5% test, 80% power) is 4-7% a year: the test can only rule out large alphas.
 
 ## Next tasks, in order
-1. **When P2 delivers:** `src/p2/convert_p2.py` -> `data/clean/p2_rates/` (`yields_2y`, `monetary_signal`,
-   `bond_returns`, `rate_futures_returns`), same conventions; euro short-rate future = `EA`, Bund = `DE`; add to
-   `load_signals` / `load_returns` (asset classes `bonds`, `short_rates`; `build()` picks them up); rebuild all 32
-   portfolios; replace Steven's v1 portfolios (`p1_equities/risk_portfolios.parquet`).
+1. **Done 9 Dec (branch `p2-rates`):** P2 data converted (`src/p2/convert_p2.py`), monetary theme, bonds and short
+   rates in `load.py`; all 32 portfolios built. Open: P2 questions in `data/clean/p2_rates/README.md` (Euromark,
+   Denmark 2008 yields, NZ Dec 1997); rerun notebooks 02 and 03 locally for the AQR-factor results; the paper-style
+   trend benchmark (average of 1-, 3-, 12-month TSMOM) for a like-for-like test of the paper's 0.4 correlation.
 2. Fill currency returns without forwards (EUR before 1999, others before 1989) as spot return + (foreign 3m - US
    3m)/12. P1 `cash_rates` already allows this; it adds the Deutsche Mark to the 1990s currency portfolios.
 3. Business-cycle growth signal: staleness checked (notebook 03, not the cause on US/GB/EA). Still open: whether

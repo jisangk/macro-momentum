@@ -71,10 +71,16 @@ SAMPLES = {"1990-2016": PERIODS["1990-2016"], "2017-2026 (OOS)": PERIODS["2017-2
 # Benchmarks per macro series: asset-class composites use their own asset class; the rest use the default pair.
 BENCH_OWN = {"equities": ["equities_TSMOM", "equities_XSMOM"], "equities_ex_risk": ["equities_TSMOM", "equities_XSMOM"],
              "currencies": ["currencies_TSMOM", "currencies_XSMOM"],
-             "currencies_ex_risk": ["currencies_TSMOM", "currencies_XSMOM"]}
+             "currencies_ex_risk": ["currencies_TSMOM", "currencies_XSMOM"],
+             "bonds": ["bonds_TSMOM", "bonds_XSMOM"], "bonds_ex_risk": ["bonds_TSMOM", "bonds_XSMOM"],
+             "short_rates": ["short_rates_TSMOM", "short_rates_XSMOM"],
+             "short_rates_ex_risk": ["short_rates_TSMOM", "short_rates_XSMOM"]}
 DEFAULT_OWN = ("ALL_TSMOM", "ALL_XSMOM")
 BENCH_AQR = {"equities": ["TSMOM_EQ", "MOM_EQ"], "equities_ex_risk": ["TSMOM_EQ", "MOM_EQ"],
-             "currencies": ["TSMOM_FX", "MOM_FX"], "currencies_ex_risk": ["TSMOM_FX", "MOM_FX"]}
+             "currencies": ["TSMOM_FX", "MOM_FX"], "currencies_ex_risk": ["TSMOM_FX", "MOM_FX"],
+             # AQR's fixed-income factors cover government bond futures; used for both rate asset classes
+             "bonds": ["TSMOM_FI", "MOM_FI"], "bonds_ex_risk": ["TSMOM_FI", "MOM_FI"],
+             "short_rates": ["TSMOM_FI", "MOM_FI"], "short_rates_ex_risk": ["TSMOM_FI", "MOM_FI"]}
 DEFAULT_AQR = ("TSMOM", "MOM_AA")
 
 
@@ -83,7 +89,7 @@ def extension_inputs():
     from portfolio import build, build_price_momentum
     from aqr import load_aqr
     macro = build().returns
-    macro_ex = build(themes=["business_cycle", "trade"]).returns       # no risk sentiment
+    macro_ex = build(themes=["business_cycle", "trade", "monetary"]).returns       # no risk sentiment
     pm, _ = build_price_momentum()
     Y = pd.DataFrame({
         "aggregate": macro["ALL", "ALL", "ALL"],
@@ -95,6 +101,11 @@ def extension_inputs():
         "equities_ex_risk": macro_ex["equities", "ALL", "ALL"],
         "currencies": macro["currencies", "ALL", "ALL"],
         "currencies_ex_risk": macro_ex["currencies", "ALL", "ALL"],
+        "monetary": macro["ALL", "monetary", "ALL"],
+        "bonds": macro["bonds", "ALL", "ALL"],
+        "bonds_ex_risk": macro_ex["bonds", "ALL", "ALL"],
+        "short_rates": macro["short_rates", "ALL", "ALL"],
+        "short_rates_ex_risk": macro_ex["short_rates", "ALL", "ALL"],
     })
     PM = pd.DataFrame({f"{a}_{s}": pm[a, s] for a, s in pm.columns})
     return Y, PM, load_aqr()
