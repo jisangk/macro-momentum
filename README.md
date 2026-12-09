@@ -12,9 +12,15 @@ Jisang Kymm (Person 4, business cycle).
 ```bash
 git clone https://github.com/jisangk/macro-momentum.git
 cd macro-momentum
+python3 -m venv .venv               # once: a project environment (needs Python 3.9+)
+source .venv/bin/activate           # every new terminal (Windows: .venv\Scripts\activate)
 pip install -r requirements.txt
-pip install -e .          # makes `from load import ...` work in any notebook or script
+pip install -e .                    # makes `from load import ...` work in any notebook or script
+python src/load.py                  # check: prints the coverage of every signal and return
 ```
+
+In VS Code, pick `.venv` as the Python interpreter (Cmd+Shift+P > "Python: Select Interpreter") and as the
+notebook kernel. On a Mac, `pip` alone is often not found until the environment is active.
 
 ```python
 from load import load_signals, load_returns, panel
