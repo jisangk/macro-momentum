@@ -48,13 +48,13 @@ repository is private, so git asks for your GitHub username and a personal acces
 | Business-cycle signals (growth, inflation) | P4 | Done | `data/clean/p4_business_cycle/` |
 | International-trade signal | P3 | Done | `data/clean/p3_currencies/trade_signal.parquet` |
 | Risk-sentiment signal | P1 | Done | `data/clean/p1_equities/risk_signal.parquet` |
-| Monetary-policy signal | P2 | **Waiting for data** | - |
+| Monetary-policy signal | P2 | Done | `data/clean/p2_rates/monetary_signal.parquet` |
 | Equity returns | P1 | Done | `data/clean/p1_equities/equity_returns.parquet` |
 | Currency returns | P3 | Done (from 1984/1989; euro from 1999) | `data/clean/p3_currencies/fx_returns.parquet` |
-| Bond returns | P2 | **Waiting for data** | - |
-| Short-rate returns | P2 | **Waiting for data** | - |
+| Bond returns | P2 | Done (futures + yield model) | `data/clean/p2_rates/bond_returns.parquet` |
+| Short-rate returns | P2 | Done (3-month rate futures; euro area from 1999) | `data/clean/p2_rates/rate_futures_returns.parquet` |
 
-With the data so far, 3 signals x 2 asset classes = 12 of the paper's 32 portfolios can be built.
+All 4 themes x 4 asset classes: the paper's 32 portfolios.
 
 ## Layout
 
@@ -62,7 +62,7 @@ With the data so far, 3 signals x 2 asset classes = 12 of the paper's 32 portfol
 data/
   clean/
     p1_equities/         equity returns, cash rates, risk-sentiment signal, Steven's v1 portfolios
-    p2_rates/            (empty until Person 2 delivers)
+    p2_rates/            2- and 10-year yields, rate futures and bond returns, monetary-policy signal
     p3_currencies/       spot, 1-month forwards, currency returns, trade-weighted FX, trade signal
     p4_business_cycle/   IMF, OECD, Philadelphia Fed, ECB, HM Treasury forecasts; month-end forecasts; signal
   raw/p1/                HKMA 3-month HIBOR (small raw file used by Person 1)
@@ -104,7 +104,7 @@ the paper builds a growth portfolio and an inflation portfolio and averages the 
 
 - Free data only. The business-cycle signal uses IMF, OECD and central-bank surveys, not Consensus Economics.
   Tested against professional consensus forecasts: correlation 0.75-0.94.
-- Steven's v1 portfolios (`risk_portfolios.parquet`) use rough return estimates for currencies, bonds and
+- Steven's v1 portfolios (`risk_portfolios.parquet`) are superseded by `portfolio.build()`; they use rough return estimates for currencies, bonds and
   short rates. Rebuild them with P3's currency returns and P2's data.
 - Large raw downloads (RBA 458 MB zip, IMF 10.7 MB workbook, Bloomberg sheets) are on the team Google Drive,
   not in Git. `data/reference/p4/raw_manifest.csv` lists sources and checksums.
