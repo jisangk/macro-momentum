@@ -48,15 +48,74 @@ def perf_table(returns, periods=None, stat="ann_ret"):
     return pd.DataFrame(out)
 
 
-def alpha_regression(y, X, lags=6):
+def alpha_regression(y, X, lags=6, level=0.95):
     """OLS of y on X (both monthly). Newey-West (HAC) standard errors with `lags` lags.
-    Returns a Series: alpha (annualised, decimal), its t-stat, each beta and its t-stat, R^2, months."""
+    Returns a Series: alpha (annualised, decimal), its standard error, t-stat and `level` confidence interval
+    (normal approximation, as the HAC errors are asymptotic), each beta and its t-stat, R^2, months."""
     X = pd.DataFrame(X)
     d = pd.concat([y.rename("y"), X], axis=1).dropna()
     fit = sm.OLS(d["y"], sm.add_constant(d[X.columns])).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
-    out = {"alpha": fit.params["const"] * 12, "t_alpha": fit.tvalues["const"]}
+    lo, hi = fit.conf_int(alpha=1 - level).loc["const"]
+    out = {"alpha": fit.params["const"] * 12, "se_alpha": fit.bse["const"] * 12, "t_alpha": fit.tvalues["const"],
+           "ci_low": lo * 12, "ci_high": hi * 12}
     for c in X.columns:
         out[f"b_{c}"] = fit.params[c]
         out[f"t_{c}"] = fit.tvalues[c]
     out.update({"r2": fit.rsquared, "months": int(fit.nobs)})
     return pd.Series(out)
+
+
+# --------------------------------------------------------------------------- extension (notebooks 02 and 03)
+SAMPLES = {"1990-2016": PERIODS["1990-2016"], "2017-2026 (OOS)": PERIODS["2017-2026 (OOS)"],
+           "1990-2026": ("1990-01-31", "2026-12-31")}
+# Benchmarks per macro series: asset-class composites use their own asset class; the rest use the default pair.
+BENCH_OWN = {"equities": ["equities_TSMOM", "equities_XSMOM"], "equities_ex_risk": ["equities_TSMOM", "equities_XSMOM"],
+             "currencies": ["currencies_TSMOM", "currencies_XSMOM"],
+             "currencies_ex_risk": ["currencies_TSMOM", "currencies_XSMOM"]}
+DEFAULT_OWN = ("ALL_TSMOM", "ALL_XSMOM")
+BENCH_AQR = {"equities": ["TSMOM_EQ", "MOM_EQ"], "equities_ex_risk": ["TSMOM_EQ", "MOM_EQ"],
+             "currencies": ["TSMOM_FX", "MOM_FX"], "currencies_ex_risk": ["TSMOM_FX", "MOM_FX"]}
+DEFAULT_AQR = ("TSMOM", "MOM_AA")
+
+
+def extension_inputs():
+    """Macro momentum series Y, own price momentum PM, AQR factors: the inputs of the alpha regressions."""
+    from portfolio import build, build_price_momentum
+    from aqr import load_aqr
+    macro = build().returns
+    macro_ex = build(themes=["business_cycle", "trade"]).returns       # no risk sentiment
+    pm, _ = build_price_momentum()
+    Y = pd.DataFrame({
+        "aggregate": macro["ALL", "ALL", "ALL"],
+        "aggregate_ex_risk": macro_ex["ALL", "ALL", "ALL"],
+        "business_cycle": macro["ALL", "business_cycle", "ALL"],
+        "trade": macro["ALL", "trade", "ALL"],
+        "risk_sentiment": macro["ALL", "risk_sentiment", "ALL"],
+        "equities": macro["equities", "ALL", "ALL"],
+        "equities_ex_risk": macro_ex["equities", "ALL", "ALL"],
+        "currencies": macro["currencies", "ALL", "ALL"],
+        "currencies_ex_risk": macro_ex["currencies", "ALL", "ALL"],
+    })
+    PM = pd.DataFrame({f"{a}_{s}": pm[a, s] for a, s in pm.columns})
+    return Y, PM, load_aqr()
+
+
+def alpha_table(Y, X, bench, default, samples=None):
+    """alpha_regression for every column of Y and every sample. Alpha and its interval in % a year.
+    Benchmark betas are renamed b_TS / b_XS (first and second benchmark)."""
+    samples = samples or SAMPLES
+    rows = {}
+    for y in Y.columns:
+        cols = bench.get(y, list(default))
+        for name, (a, b) in samples.items():
+            d = pd.concat([Y[y], X[cols]], axis=1).loc[a:b]
+            out = alpha_regression(d[y], d[cols])
+            out.index = [i.replace(cols[0], "TS").replace(cols[1], "XS") for i in out.index]
+            out["benchmarks"] = " + ".join(cols)
+            rows[(y, name)] = out
+    t = pd.DataFrame(rows).T
+    for c in ["alpha", "se_alpha", "ci_low", "ci_high"]:
+        t[c] = t[c].astype(float) * 100
+    num = [c for c in t.columns if c != "benchmarks"]
+    t[num] = t[num].astype(float)
+    return t

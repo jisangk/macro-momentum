@@ -73,9 +73,11 @@ src/
                          own TSMOM / XSMOM benchmarks
   evaluate.py            performance by period, the paper's Exhibit 3 numbers, Newey-West alpha regressions
   aqr.py                 AQR data library momentum factors (downloaded, not in Git)
+  robustness.py          survey-only vs IMF/OECD growth signals (US, GB, EA)
   p1/ p3/ p4/            the scripts that built each person's clean files
-tests/                   pytest tests for portfolio.py and evaluate.py
-notebooks/               00_quickstart, 01_portfolios (replication), 02_extension_alpha (extension)
+tests/                   pytest tests (pytest -q)
+notebooks/               00_quickstart, 01_portfolios (replication), 02_extension_alpha (extension),
+                         03_robustness (survey signal, decade table, alpha confidence intervals; 1990-2016 only)
 ```
 
 Each `data/clean/*/README.md` is the data dictionary for that folder: columns, sources, what was fixed, known limits.

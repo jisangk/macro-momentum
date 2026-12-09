@@ -7,6 +7,6 @@ setup(
     description="ECO 472: replication of Brooks (2017) macro momentum, team data and code",
     python_requires=">=3.9",
     package_dir={"": "src"},
-    py_modules=["load", "portfolio", "evaluate", "aqr"],
+    py_modules=["load", "portfolio", "evaluate", "aqr", "robustness"],
     install_requires=["pandas>=1.5", "pyarrow>=10", "numpy", "statsmodels", "openpyxl"],
 )

@@ -152,3 +152,13 @@ def test_load_signals_split_business_cycle():
     assert set(s.direction.dropna().unique()) <= {-1.0, 0.0, 1.0}
     nonrisk = s[s.theme != "risk_sentiment"].dropna(subset=["signal_z"])
     assert (np.sign(nonrisk.signal_z) == nonrisk.direction).all()
+
+
+def test_alpha_confidence_interval():
+    rng = np.random.default_rng(1)
+    x = pd.Series(rng.standard_normal(600) * 0.03)
+    y = 0.005 + 0.5 * x + pd.Series(rng.standard_normal(600) * 0.01)
+    out = alpha_regression(y, x.rename("x"))
+    assert out.ci_low < out.alpha < out.ci_high
+    assert out.ci_high - out.alpha == pytest.approx(1.959964 * out.se_alpha, rel=1e-6)
+    assert out.alpha / out.se_alpha == pytest.approx(out.t_alpha)
