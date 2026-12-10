@@ -17,6 +17,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.dates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -153,7 +154,7 @@ def replication(macro):
     number("BcSharpe", stats(sub(comp["business_cycle"], IS))["sharpe"], 2)
     r = load_returns()
     us_eq = r[(r.asset_class == "equities") & (r.country == "US")].set_index("month_end").excess_return
-    number("CorrUsEq", sub(pd.concat([comp["aggregate"], us_eq], axis=1), IS).corr().iloc[0, 1], 2)
+    number("CorrUsEq", sub(pd.concat([comp["aggregate"], us_eq], axis=1, sort=True), IS).corr().iloc[0, 1], 2)
 
     # figure: ours against the paper, annual excess return
     fig, ax = plt.subplots(figsize=(6.5, 3.0))
@@ -254,8 +255,7 @@ def extensions_1_2(Y, PM):
     fig, ax = plt.subplots(figsize=(6.5, 3.2))
     cum = both[["aggregate", "aggregate_ex_risk", "ALL_TSMOM", "ALL_XSMOM"]].loc["1990-01-31":].cumsum() * 100
     ax.axvspan(pd.Timestamp(OOS[0]), cum.index.max(), color="#f3f3f3", lw=0)
-    ax.text(pd.Timestamp("2017-04-30"), cum.max().max() * 0.97, "out-of-sample", fontsize=8, color="#666666",
-            va="top")
+    ax.text(pd.Timestamp("2017-04-30"), 4, "out-of-sample", fontsize=8, color="#666666", va="bottom")
     ends = cum.iloc[-1].sort_values()
     ypos, last = {}, -1e9
     for c, v in ends.items():                      # keep the end labels at least 14 points of y apart
@@ -267,6 +267,9 @@ def extensions_1_2(Y, PM):
                 "Aggregate ex\nrisk sentiment"), color=INK, fontsize=8, va="center")
         ax.plot([cum.index[-1]], [cum[c].iloc[-1]], "o", ms=4, color=COLOR[c])
     ax.set_xlim(cum.index[0], cum.index[-1] + pd.offsets.MonthEnd(75))
+    ax.set_xticks([pd.Timestamp(f"{y}-01-01") for y in range(1990, cum.index[-1].year + 1, 5)])
+    ax.set_xticklabels([str(y) for y in range(1990, cum.index[-1].year + 1, 5)])
+    ax.spines["bottom"].set_bounds(ax.get_xlim()[0], matplotlib.dates.date2num(cum.index[-1]))
     ax.set_ylabel("sum of monthly returns, %")
     ax.set_title("Cumulative excess return, macro momentum and price momentum")
     save(fig, "cumulative")
@@ -286,7 +289,7 @@ def extensions_1_2(Y, PM):
     ax.set_xlabel("alpha against own TSMOM + XSMOM, % a year (point and 95% interval)")
     ax.set_title("Alpha in the replication window and out of sample")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.2)
     save(fig, "alpha_intervals")
     return own
 
