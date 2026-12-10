@@ -113,6 +113,13 @@ comes after the method is fixed.
   So the earlier "no significant alpha" came from the incomplete 12-portfolio version. AQR-factor regressions not
   rerun yet (AQR site not reachable from the cloud workspace; run notebooks 02 and 03 locally).
 
+## Report (10 Dec 2026)
+- `report/main.tex` is the write-up (LaTeX, for Overleaf via its GitHub link). `python src/make_report.py` writes every
+  table (`report/tables/`), figure (`report/figures/`) and quoted number (`report/numbers.tex`, macros such as
+  `\\AggAlpha`). No hand-typed results in the report. `--fresh` recomputes the cached slow parts (about 20 minutes).
+- `report/README.md` maps each section to its tables, figures and notebook. Text marked `\\todo{}` is still to write.
+- The AQR table is a placeholder until the script runs on a computer that can reach www.aqr.com.
+
 ## Extensions (organised 10 Dec 2026; 1 and 2 have priority)
 1. **Alpha vs own TSMOM + XSMOM, 1990-2016** (notebook 02, sections 1-4). Done: see "Full results" above.
 2. **The same test, 2017-present, out-of-sample** (notebook 02, section 5). Done on own benchmarks, 2017-01 to
@@ -126,7 +133,7 @@ comes after the method is fixed.
 4. **New themes or assets (credit spreads, commodity prices).** Not started; needs new data and a decision: new
    signals for the existing assets, or new assets to trade.
 
-**Business-cycle diagnosis (10 Dec 2026, 1990-2016; not in a notebook yet).** All 16 growth / inflation portfolios
+**Business-cycle diagnosis (10 Dec 2026, 1990-2016; in `make_report.py` and the report, not in a notebook).** All 16 growth / inflation portfolios
 have Sharpe near 0 (-0.23 to 0.37): no sign error, the signal has little information. IMF/OECD releases are 2.5
 months old on average. Markets lead the forecasts: the growth signal correlates most with the 12-month equity return
 of 3-6 months earlier (0.5; same month 0.33). With the signal known n months earlier (`delay=-n`, not tradable, an

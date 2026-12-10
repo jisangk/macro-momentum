@@ -6,6 +6,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath, booktabs, graphicx, xcolor, caption}
+\usepackage[section]{placeins}   % figures and tables stay in their section
 \usepackage[hidelinks]{hyperref}
 \captionsetup{font=small, labelfont=bf}
 
@@ -108,18 +109,18 @@ Table~\ref{tab:replication} compares each composite portfolio with Exhibit~3 of 
 The business-cycle theme earns \BcRet\% (Sharpe ratio \BcSharpe): it is the one theme that does not replicate
 (Section~\ref{sec:bc}). \todo{Discussion.}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Annual excess return (\%) of the composite portfolios, against Exhibit~3 of the paper.}
 \label{tab:replication}
 \tab{replication_composites}
 \end{table}
 
-\begin{figure}[h]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\textwidth]{replication_vs_paper.pdf}
 \caption{Our composites (1990--2016) against the paper (1970--2016).}\label{fig:replication}
 \end{figure}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Sharpe ratio of the 32 portfolios, 1990--2016. L-S = long-short, Dir.\ = directional.}
 \label{tab:thirtytwo}
 \tab{replication_32}
@@ -132,7 +133,7 @@ year ($t=\AggAlphaT$; 95\% interval \AggAlphaLo{} to \AggAlphaHi). Without risk 
 ($t=\ExRiskAlphaT$; \ExRiskAlphaLo{} to \ExRiskAlphaHi). \todo{Discussion: which themes and asset classes carry
 the alpha.}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Alpha against own TSMOM and XSMOM, 1990--2016. Alpha and its 95\% interval in \% a year.}
 \label{tab:alpha}
 \tab{alpha_insample}
@@ -146,28 +147,28 @@ and \XsSharpeOos{} for XSMOM. The alpha is \AggAlphaOos\% ($t=\AggAlphaTOos$; 95
 \AggAlphaHiOos). On the full sample it is \AggAlphaFull\% ($t=\AggAlphaTFull$). \todo{Discussion. The interval is
 wide: ten years cannot separate ``no alpha'' from ``ten weak years''. Which asset classes keep their alpha?}
 
-\begin{figure}[h]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\textwidth]{cumulative.pdf}
 \caption{Cumulative excess returns. The shaded area is the out-of-sample period.}\label{fig:cumulative}
 \end{figure}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Annual excess return (\%) and Sharpe ratio, in and out of sample.}\label{tab:oosperf}
 \tab{oos_performance}
 \end{table}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Alpha (\% a year) against own TSMOM and XSMOM by sample. The last two columns use the betas estimated on
 1990--2016, so nothing is fitted on the new data.}\label{tab:alphasamples}
 \tab{alpha_samples}
 \end{table}
 
-\begin{figure}[h]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\textwidth]{alpha_intervals.pdf}
 \caption{Alpha and 95\% confidence interval, replication window and out of sample.}\label{fig:alphaci}
 \end{figure}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Calendar-year excess returns (\%), out of sample.}\label{tab:oosyears}
 \tab{oos_years}
 \end{table}
@@ -180,12 +181,12 @@ aggregate falls from \DecaySharpeZero{} ($n=0$) to \DecaySharpeThree{} ($n=3$) a
 alpha falls faster: \DecayAlphaZero\% ($t=\DecayTZero$) at $n=0$, \DecayAlphaOne\% ($t=\DecayTOne$) at $n=1$ and
 \DecayAlphaThree\% ($t=\DecayTThree$) at $n=3$. \todo{Discussion.}
 
-\begin{figure}[h]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=0.95\textwidth]{decay.pdf}
 \caption{Sharpe ratio and alpha by the age of the signal, 1993--2016.}\label{fig:decay}
 \end{figure}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Signal decay, 1993--2016. Age in months; alpha in \% a year against own TSMOM and XSMOM.}\label{tab:decay}
 \tab{decay}
 \end{table}
@@ -205,23 +206,23 @@ alpha falls faster: \DecayAlphaZero\% ($t=\DecayTZero$) at $n=0$, \DecayAlphaOne
   forecast that is revised after a market move ``predicts'' that move when it is moved back in time.
 \end{enumerate}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Sharpe ratio of the 16 business-cycle portfolios, 1990--2016.}\label{tab:bccells}
 \tab{bc_cells}
 \end{table}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Mean correlation across countries of the forecast signal at $t$ with the market signal at $t-k$,
 1990--2016. A peak at $k>0$ means that the market moves before the forecast.}\label{tab:bcleadlag}
 \tab{bc_leadlag}
 \end{table}
 
-\begin{figure}[h]\centering
+\begin{figure}[!htbp]\centering
 \includegraphics[width=0.9\textwidth]{bc_timing.pdf}
 \caption{Business-cycle theme: Sharpe ratio when the signal is moved in time.}\label{fig:bctiming}
 \end{figure}
 
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Business-cycle Sharpe ratio, 1990--2016, when the same signal is known earlier (negative: later).}
 \label{tab:bctiming}
 \tab{bc_timing}
@@ -250,7 +251,7 @@ out-of-sample period).}
 \section{Robustness: AQR's published momentum factors}
 The same regressions with AQR's time-series momentum factors and the momentum factors of \emph{Value and Momentum
 Everywhere}, in place of our own benchmarks. \todo{Discussion.}
-\begin{table}[h]\centering
+\begin{table}[!htbp]\centering
 \caption{Alpha (\% a year) against AQR's published price momentum factors.}\label{tab:aqr}
 \tab{alpha_aqr}
 \end{table}

@@ -289,7 +289,7 @@ def extensions_1_2(Y, PM):
     ax.set_xlabel("alpha against own TSMOM + XSMOM, % a year (point and 95% interval)")
     ax.set_title("Alpha in the replication window and out of sample")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.2)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0)
     save(fig, "alpha_intervals")
     return own
 
@@ -409,11 +409,11 @@ def business_cycle(macro, fresh):
     fig, ax = plt.subplots(figsize=(6.5, 2.9))
     x = [-n for n in LOOKAHEAD]
     ax.axvspan(0, max(x), color="#f3f3f3", lw=0)
-    ax.text(max(x) - 0.1, timing["business_cycle"].max(), "not tradable:\nsignal known earlier\nthan we have it",
-            fontsize=8, color="#666666", va="top", ha="right")
+    ax.text(0.2, timing["business_cycle"].max(), "not tradable: signal known\nearlier than we have it",
+            fontsize=8, color="#666666", va="top", ha="left")
     ax.plot(x, timing["business_cycle"], color=BLUE, marker="o", ms=4)
     ax.axhline(float(PAPER_FULL_SHARPE["business_cycle"]), color=GREY, lw=1.2, ls="--")
-    ax.text(min(x), float(PAPER_FULL_SHARPE["business_cycle"]) + 0.03, "paper, 1970-2016", fontsize=8,
+    ax.text(min(x), float(PAPER_FULL_SHARPE["business_cycle"]) + 0.03, "paper, 1970-2016 (signal on time)", fontsize=8,
             color="#666666")
     ax.axhline(0, color="#666666", lw=0.8)
     ax.set_xlabel("months by which the signal is moved earlier (negative = traded late)")
