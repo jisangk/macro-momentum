@@ -130,3 +130,34 @@ def alpha_table(Y, X, bench, default, samples=None):
     num = [c for c in t.columns if c != "benchmarks"]
     t[num] = t[num].astype(float)
     return t
+
+
+# --------------------------------------------------------------------------- extension 3: signal decay
+DECAY_SAMPLE = ("1993-01-31", "2016-12-31")     # same months for every delay up to 24 (signals start 1990-02)
+
+
+def decay_table(delays=(0, 1, 2, 3, 4, 5, 6, 9, 12, 18, 24), sample=DECAY_SAMPLE):
+    """Extension 3: trade on signals that are n months old (portfolio.build(delay=n)).
+    One row per delay: Sharpe ratio of the aggregate, the aggregate without risk sentiment and the four themes, and
+    the alpha (% a year, with t-stat) of the two aggregates against own TSMOM + XSMOM (never delayed)."""
+    from portfolio import build, build_price_momentum
+    pm, _ = build_price_momentum()
+    bench = pd.DataFrame({"TSMOM": pm["ALL", "TSMOM"], "XSMOM": pm["ALL", "XSMOM"]})
+    a, b = sample
+    rows = {}
+    for n in delays:
+        R = build(delay=n).returns
+        Rx = build(delay=n, themes=["business_cycle", "trade", "monetary"]).returns
+        series = {"aggregate": R["ALL", "ALL", "ALL"], "aggregate_ex_risk": Rx["ALL", "ALL", "ALL"],
+                  "business_cycle": R["ALL", "business_cycle", "ALL"], "trade": R["ALL", "trade", "ALL"],
+                  "monetary": R["ALL", "monetary", "ALL"], "risk_sentiment": R["ALL", "risk_sentiment", "ALL"]}
+        row = {("sharpe", k): stats(v.loc[a:b])["sharpe"] for k, v in series.items()}
+        for k in ["aggregate", "aggregate_ex_risk"]:
+            d = pd.concat([series[k], bench], axis=1).loc[a:b]
+            out = alpha_regression(d.iloc[:, 0], d.iloc[:, 1:])
+            row[("alpha", k)], row[("t_alpha", k)] = out["alpha"] * 100, out["t_alpha"]
+        rows[n] = row
+    t = pd.DataFrame(rows).T
+    t.columns = pd.MultiIndex.from_tuples(t.columns)
+    t.index.name = "delay_months"
+    return t

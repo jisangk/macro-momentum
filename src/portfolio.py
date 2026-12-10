@@ -181,8 +181,11 @@ class Result:
 
 
 def build(asset_classes=None, themes=None, target=TARGET_VOL, window=WINDOW, min_assets=MIN_ASSETS,
-          ls_vol_adjust=True, signals_long=None, returns_long=None):
+          ls_vol_adjust=True, signals_long=None, returns_long=None, delay=0):
     """Build every portfolio the data allows.
+
+    delay: trade on signals that are `delay` months old (weights at t use the signal of t - delay, and earn the
+    return of t + 1). The risk model and the eligible assets are still those of month t. 0 = the paper's timing.
 
     Keys (asset_class, theme, kind):
       (ac, signal_theme, kind)   one portfolio, e.g. ("equities", "bc_growth", "long_short")
@@ -213,10 +216,10 @@ def build(asset_classes=None, themes=None, target=TARGET_VOL, window=WINDOW, min
                         continue
                     sign = SIGNS[sub][ac]
                     if kind == "long_short":
-                        s = asset_signals(sig, sub, cols, rets.index, "signal_z")
+                        s = asset_signals(sig, sub, cols, rets.index, "signal_z").shift(delay)
                         w = long_short_weights(s, elig, vol if ls_vol_adjust else None, sign, min_assets)
                     else:
-                        d = asset_signals(sig, sub, cols, rets.index, "direction")
+                        d = asset_signals(sig, sub, cols, rets.index, "direction").shift(delay)
                         w = directional_weights(d, elig, vol, sign, min_assets)
                     w = model.scale(w, target)
                     if len(THEME_PARTS[theme]) > 1:
