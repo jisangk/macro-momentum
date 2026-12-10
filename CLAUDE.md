@@ -116,8 +116,8 @@ comes after the method is fixed.
 ## Report (10 Dec 2026)
 - `report/main.tex` is the write-up (LaTeX, for Overleaf via its GitHub link). `python src/make_report.py` writes every
   table (`report/tables/`), figure (`report/figures/`) and quoted number (`report/numbers.tex`, macros such as
-  `\\AggAlpha`). No hand-typed results in the report. `--fresh` recomputes the cached slow parts (about 20 minutes).
-- `report/README.md` maps each section to its tables, figures and notebook. Text marked `\\todo{}` is still to write.
+  `\AggAlpha`). No hand-typed results in the report. `--fresh` recomputes the cached slow parts (about 20 minutes).
+- `report/README.md` maps each section to its tables, figures and notebook. Text marked `\todo{}` is still to write.
 - The AQR table is a placeholder until the script runs on a computer that can reach www.aqr.com.
 
 ## Extensions (organised 10 Dec 2026; 1 and 2 have priority)
