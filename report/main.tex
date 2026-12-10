@@ -1,0 +1,258 @@
+% Report for ECO 472. Compile this file (Overleaf: Menu > Main document > report/main.tex).
+% Every table, figure and quoted number comes from `python src/make_report.py`:
+%   tables/*.tex   figures/*.pdf   numbers.tex (macros such as \AggAlpha)
+% Do not type results by hand. Text marked \todo{...} is for the team to write.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, booktabs, graphicx, xcolor, caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small, labelfont=bf}
+
+% The files are found when the compiler runs in report/ and when it runs in the repository root (Overleaf).
+\makeatletter\def\input@path{{./}{report/}}\makeatother
+\graphicspath{{figures/}{report/figures/}}
+\input{numbers.tex}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TO DO: #1]}}
+\newcommand{\tab}[1]{\begin{center}\small\input{tables/#1.tex}\end{center}}
+
+\title{Macro Momentum After Price Momentum:\\ A Replication and Extension of Brooks (2017)}
+\author{Steven Goetz \and \todo{Person 2} \and Maya Chu \and Jisang Kymm}
+\date{ECO 472, Princeton University, Fall 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{About 150 words.} We replicate \emph{A Half Century of Macro Momentum} (Brooks, 2017) with free data for
+1990--2016. The aggregate strategy earns \AggRet\% a year (Sharpe ratio \AggSharpe), close to the paper. Three of the
+four themes replicate; the business-cycle theme does not. Against our own time-series and cross-sectional price
+momentum, the aggregate earns an alpha of \AggAlpha\% a year ($t=\AggAlphaT$) in 1990--2016. In 2017 to \OosEnd{} the
+alpha is \AggAlphaOos\% ($t=\AggAlphaTOos$). The alpha falls quickly when the trade is late.
+\end{abstract}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Introduction}
+\todo{Motivation; what the paper claims; our question: does macro momentum earn returns beyond price momentum?;
+the four extensions; a summary of the results.}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Data}
+\todo{One paragraph for each data set. The details are in the README of each folder in \texttt{data/clean/}.}
+\begin{itemize}
+\item \textbf{Signals.} Business cycle: 1-year change in growth and inflation forecasts (IMF, OECD, central-bank
+  surveys; the paper uses Consensus Economics). Trade: 1-year change in the trade-weighted exchange rate. Monetary:
+  1-year change in the 2-year yield. Risk sentiment: 12-month equity excess return.
+\item \textbf{Returns.} Equity indices, currency forwards, 10-year government bonds, 3-month interest-rate futures.
+\item \textbf{Samples.} Replication window: 1990--2016. Out-of-sample: 2017 to \OosEnd{} (\OosMonths{} months), used
+  only after the method was fixed.
+\end{itemize}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Method}
+\subsection{Macro momentum portfolios}
+\todo{Sign table (Exhibit 1 of the paper); long-short and directional weights; 36-month risk model; 10\% target
+volatility; the 32 portfolios and their composites; timing: weights at the end of month $t$ earn the return of month
+$t+1$.}
+
+\subsection{Price momentum benchmarks: TSMOM and XSMOM}\label{sec:benchmarks}
+Both benchmarks use one signal: the excess return of an asset over the last 12 months, $r_{i,t-12\to t}$. They differ
+in the question that they ask.
+
+\begin{itemize}
+\item \textbf{Time-series momentum (TSMOM)} compares each asset with \emph{its own past}: is the 12-month return above
+  zero? It is long every asset with a positive return and short every asset with a negative return:
+  \[ w^{TS}_{i,t} \;\propto\; \frac{\operatorname{sign}(r_{i,t-12\to t})}{\sigma_{i,t}} . \]
+\item \textbf{Cross-sectional momentum (XSMOM)} compares each asset with \emph{the other assets}: is the 12-month
+  return above that of its peers? It ranks the $N$ assets and is long the high ranks and short the low ranks:
+  \[ w^{XS}_{i,t} \;\propto\; \frac{\operatorname{rank}_i - \overline{\operatorname{rank}}}
+     {\operatorname{std}(\operatorname{rank})}\cdot\frac{1}{\sigma_{i,t}}, \qquad
+     \sum_i \bigl(\operatorname{rank}_i - \overline{\operatorname{rank}}\bigr) = 0 . \]
+\end{itemize}
+Here $\sigma_{i,t}$ is the volatility of asset $i$. Each portfolio is then scaled to 10\% forecast volatility, as
+the macro portfolios are.
+
+\paragraph{Example.} Three equity markets have 12-month returns of $+20\%$, $+10\%$ and $+2\%$.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+ & Market A ($+20\%$) & Market B ($+10\%$) & Market C ($+2\%$) \\
+\midrule
+TSMOM position (before volatility scaling) & $+1$ & $+1$ & $+1$ \\
+XSMOM position (before volatility scaling) & $+1.22$ & $0$ & $-1.22$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+All three returns are positive, so TSMOM is long all three: it has a net position in the asset class (here, long
+equities). The ranks are 3, 2 and 1, with mean 2 and standard deviation 0.82, so XSMOM is long A and short C: its
+positions sum to zero. TSMOM is a bet on the direction of the market. XSMOM is a bet on relative performance only.
+If all markets then fall by the same amount, TSMOM loses and XSMOM is not affected.
+
+\paragraph{Why we use both.} The macro portfolios come in the same two forms. A \emph{directional} macro portfolio
+(long when the macro trend is positive) is the analogue of TSMOM. A \emph{long-short} macro portfolio (ranked across
+countries) is the analogue of XSMOM. So the regression
+\[ r^{macro}_t \;=\; \alpha + \beta_{TS}\, TSMOM_t + \beta_{XS}\, XSMOM_t + \varepsilon_t \]
+removes both forms of price momentum, and $\alpha$ is the part of the macro momentum return that they do not explain.
+We build TSMOM and XSMOM on the same assets, with the same risk model and volatility target as the macro portfolios.
+Standard errors are Newey--West with 6 lags. In 1990--2016 the Sharpe ratios are \TsSharpe{} (TSMOM) and \XsSharpe{}
+(XSMOM), and their correlations with aggregate macro momentum are \CorrTs{} and \CorrXs.
+
+One overlap is important. The risk-sentiment signal for equities \emph{is} the 12-month equity return. So we also
+report macro momentum \emph{without} the risk-sentiment theme, which is the clean test.
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Replication, 1990--2016}
+Table~\ref{tab:replication} compares each composite portfolio with Exhibit~3 of the paper. The aggregate earns
+\AggRet\% a year with a Sharpe ratio of \AggSharpe{} ($t=\AggT$); its correlation with US equities is \CorrUsEq.
+The business-cycle theme earns \BcRet\% (Sharpe ratio \BcSharpe): it is the one theme that does not replicate
+(Section~\ref{sec:bc}). \todo{Discussion.}
+
+\begin{table}[h]\centering
+\caption{Annual excess return (\%) of the composite portfolios, against Exhibit~3 of the paper.}
+\label{tab:replication}
+\tab{replication_composites}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{replication_vs_paper.pdf}
+\caption{Our composites (1990--2016) against the paper (1970--2016).}\label{fig:replication}
+\end{figure}
+
+\begin{table}[h]\centering
+\caption{Sharpe ratio of the 32 portfolios, 1990--2016. L-S = long-short, Dir.\ = directional.}
+\label{tab:thirtytwo}
+\tab{replication_32}
+\end{table}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Extension 1: alpha beyond price momentum, 1990--2016}
+Table~\ref{tab:alpha} gives the regression of Section~\ref{sec:benchmarks}. The aggregate alpha is \AggAlpha\% a
+year ($t=\AggAlphaT$; 95\% interval \AggAlphaLo{} to \AggAlphaHi). Without risk sentiment it is \ExRiskAlpha\%
+($t=\ExRiskAlphaT$; \ExRiskAlphaLo{} to \ExRiskAlphaHi). \todo{Discussion: which themes and asset classes carry
+the alpha.}
+
+\begin{table}[h]\centering
+\caption{Alpha against own TSMOM and XSMOM, 1990--2016. Alpha and its 95\% interval in \% a year.}
+\label{tab:alpha}
+\tab{alpha_insample}
+\end{table}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Extension 2: out-of-sample, 2017 to \OosEnd}
+The method is the one fixed on 1990--2016; nothing was chosen on the new data. In the \OosMonths{} new months the
+aggregate earns \AggRetOos\% a year (Sharpe ratio \AggSharpeOos), against Sharpe ratios of \TsSharpeOos{} for TSMOM
+and \XsSharpeOos{} for XSMOM. The alpha is \AggAlphaOos\% ($t=\AggAlphaTOos$; 95\% interval \AggAlphaLoOos{} to
+\AggAlphaHiOos). On the full sample it is \AggAlphaFull\% ($t=\AggAlphaTFull$). \todo{Discussion. The interval is
+wide: ten years cannot separate ``no alpha'' from ``ten weak years''. Which asset classes keep their alpha?}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{cumulative.pdf}
+\caption{Cumulative excess returns. The shaded area is the out-of-sample period.}\label{fig:cumulative}
+\end{figure}
+
+\begin{table}[h]\centering
+\caption{Annual excess return (\%) and Sharpe ratio, in and out of sample.}\label{tab:oosperf}
+\tab{oos_performance}
+\end{table}
+
+\begin{table}[h]\centering
+\caption{Alpha (\% a year) against own TSMOM and XSMOM by sample. The last two columns use the betas estimated on
+1990--2016, so nothing is fitted on the new data.}\label{tab:alphasamples}
+\tab{alpha_samples}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{alpha_intervals.pdf}
+\caption{Alpha and 95\% confidence interval, replication window and out of sample.}\label{fig:alphaci}
+\end{figure}
+
+\begin{table}[h]\centering
+\caption{Calendar-year excess returns (\%), out of sample.}\label{tab:oosyears}
+\tab{oos_years}
+\end{table}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Extension 3: how fast do the signals decay?}
+We trade on signals that are $n$ months old: the weights at the end of month $t$ use the signal of month $t-n$. The
+risk model and the benchmarks are not delayed. The sample is 1993--2016 for every $n$. The Sharpe ratio of the
+aggregate falls from \DecaySharpeZero{} ($n=0$) to \DecaySharpeThree{} ($n=3$) and \DecaySharpeSix{} ($n=6$). The
+alpha falls faster: \DecayAlphaZero\% ($t=\DecayTZero$) at $n=0$, \DecayAlphaOne\% ($t=\DecayTOne$) at $n=1$ and
+\DecayAlphaThree\% ($t=\DecayTThree$) at $n=3$. \todo{Discussion.}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{decay.pdf}
+\caption{Sharpe ratio and alpha by the age of the signal, 1993--2016.}\label{fig:decay}
+\end{figure}
+
+\begin{table}[h]\centering
+\caption{Signal decay, 1993--2016. Age in months; alpha in \% a year against own TSMOM and XSMOM.}\label{tab:decay}
+\tab{decay}
+\end{table}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Why does the business-cycle theme not replicate?}\label{sec:bc}
+\todo{Discussion. The evidence, all on 1990--2016:}
+\begin{enumerate}
+\item No portfolio is strongly wrong: all 16 Sharpe ratios are near zero (Table~\ref{tab:bccells}). This is not a
+  sign error.
+\item The IMF and OECD forecasts are published twice a year; the release in use is \ReleaseAge{} months old on
+  average. The paper uses a monthly survey.
+\item Markets move first (Table~\ref{tab:bcleadlag}): the correlation of the growth signal with the 12-month equity
+  return is \LeadLagSame{} in the same month and \LeadLagSix{} with the equity return of 6 months earlier.
+\item If the same signal were known 3 months earlier, the Sharpe ratio of the theme would be \BcTimingThree; 6 months
+  earlier, \BcTimingSix{} (Figure~\ref{fig:bctiming}). This is not a tradable strategy and it is an upper bound: a
+  forecast that is revised after a market move ``predicts'' that move when it is moved back in time.
+\end{enumerate}
+
+\begin{table}[h]\centering
+\caption{Sharpe ratio of the 16 business-cycle portfolios, 1990--2016.}\label{tab:bccells}
+\tab{bc_cells}
+\end{table}
+
+\begin{table}[h]\centering
+\caption{Mean correlation across countries of the forecast signal at $t$ with the market signal at $t-k$,
+1990--2016. A peak at $k>0$ means that the market moves before the forecast.}\label{tab:bcleadlag}
+\tab{bc_leadlag}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{bc_timing.pdf}
+\caption{Business-cycle theme: Sharpe ratio when the signal is moved in time.}\label{fig:bctiming}
+\end{figure}
+
+\begin{table}[h]\centering
+\caption{Business-cycle Sharpe ratio, 1990--2016, when the same signal is known earlier (negative: later).}
+\label{tab:bctiming}
+\tab{bc_timing}
+\end{table}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Extension 4: credit spreads and commodity prices}
+\todo{Not started. Decide first: new signals for the existing assets, or new assets to trade.}
+
+% ---------------------------------------------------------------------------------------------------------
+\section{Conclusion}
+\todo{What replicates; what the extensions show; limits (free forecast data, low power of the alpha tests, short
+out-of-sample period).}
+
+\begin{thebibliography}{9}
+\bibitem{brooks} Brooks, J. (2017). A Half Century of Macro Momentum. AQR Capital Management.
+\bibitem{mop} Moskowitz, T., Ooi, Y. H., and Pedersen, L. H. (2012). Time Series Momentum.
+  \emph{Journal of Financial Economics}, 104(2), 228--250.
+\bibitem{amp} Asness, C., Moskowitz, T., and Pedersen, L. H. (2013). Value and Momentum Everywhere.
+  \emph{Journal of Finance}, 68(3), 929--985.
+\bibitem{nw} Newey, W. and West, K. (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and
+  Autocorrelation Consistent Covariance Matrix. \emph{Econometrica}, 55(3), 703--708.
+\end{thebibliography}
+
+\appendix
+\section{Robustness: AQR's published momentum factors}
+The same regressions with AQR's time-series momentum factors and the momentum factors of \emph{Value and Momentum
+Everywhere}, in place of our own benchmarks. \todo{Discussion.}
+\begin{table}[h]\centering
+\caption{Alpha (\% a year) against AQR's published price momentum factors.}\label{tab:aqr}
+\tab{alpha_aqr}
+\end{table}
+
+\end{document}
