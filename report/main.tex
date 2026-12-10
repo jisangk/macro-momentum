@@ -36,7 +36,7 @@ alpha is \AggAlphaOos\% ($t=\AggAlphaTOos$). The alpha falls quickly when the tr
 % ---------------------------------------------------------------------------------------------------------
 \section{Introduction}
 \todo{Motivation; what the paper claims; our question: does macro momentum earn returns beyond price momentum?;
-the four extensions; a summary of the results.}
+the three extensions; a summary of the results.}
 
 % ---------------------------------------------------------------------------------------------------------
 \section{Data}
@@ -206,7 +206,7 @@ class.}\label{tab:regacs}
 \end{table}
 
 % ---------------------------------------------------------------------------------------------------------
-\section{Extension 3: how fast do the signals decay?}
+\section{Extension 3: how fast do the signals decay?}\label{sec:decay}
 We trade on signals that are $n$ months old: the weights at the end of month $t$ use the signal of month $t-n$. The
 risk model and the benchmarks are not delayed. The sample is 1993--2016 for every $n$. The Sharpe ratio of the
 aggregate falls from \DecaySharpeZero{} ($n=0$) to \DecaySharpeThree{} ($n=3$) and \DecaySharpeSix{} ($n=6$). The
@@ -261,8 +261,22 @@ alpha falls faster: \DecayAlphaZero\% ($t=\DecayTZero$) at $n=0$, \DecayAlphaOne
 \end{table}
 
 % ---------------------------------------------------------------------------------------------------------
-\section{Extension 4: credit spreads and commodity prices}
-\todo{Not started. Decide first: new signals for the existing assets, or new assets to trade.}
+\section{Future research}\label{sec:future}
+We did not test the following points. They are the natural next steps.
+\begin{itemize}
+\item \textbf{New signals: credit spreads and commodity prices.} The paper's four themes are not the only macro
+  information. A 1-year change in a country's credit spread is a candidate measure of financial conditions, and a
+  1-year change in the prices of the commodities that a country exports is a candidate measure of its terms of
+  trade. The same method applies: rank countries on the change, or trade its direction. The work is in the data
+  (long histories of credit spreads are rare outside the United States) and in the sign rules, which the paper
+  does not give. The signs must be fixed before the results are seen, or the test is not valid.
+\item \textbf{The paper's forecast data.} A run of the business-cycle theme with Consensus Economics forecasts
+  would show if the data source explains the gap in Section~\ref{sec:bc}.
+\item \textbf{Other benchmarks.} The paper compares macro momentum with a trend strategy that averages 1-, 3- and
+  12-month price momentum. Our benchmarks use 12 months only.
+\item \textbf{Costs.} The alpha needs fast trading (Section~\ref{sec:decay}). A next step is to measure turnover
+  and to subtract trading costs.
+\end{itemize}
 
 % ---------------------------------------------------------------------------------------------------------
 \section{Conclusion}
@@ -293,7 +307,7 @@ More generally, they are a reminder that a strategy that worked for fifty years 
 on new data is worth more than a better fit on old data. Our study has limits: free forecast data, tests that can
 only detect large effects, and a short out-of-sample period. A next step is to repeat the business-cycle test with
 the paper's forecast data, and to try the same idea on other signals, such as credit spreads and commodity
-prices.
+prices (Section~\ref{sec:future}).
 
 \begin{thebibliography}{9}
 \bibitem{brooks} Brooks, J. (2017). A Half Century of Macro Momentum. AQR Capital Management.
