@@ -266,8 +266,34 @@ alpha falls faster: \DecayAlphaZero\% ($t=\DecayTZero$) at $n=0$, \DecayAlphaOne
 
 % ---------------------------------------------------------------------------------------------------------
 \section{Conclusion}
-\todo{What replicates; what the extensions show; limits (free forecast data, low power of the alpha tests, short
-out-of-sample period).}
+Macro momentum is a simple idea: buy the assets of countries where the economic news is getting better, and sell
+those where it is getting worse. Brooks (2017) reports that this strategy earned high and steady returns for almost
+fifty years. We built the strategy again from the start, with data that anyone can get for free, for 1990--2016.
+Most of it holds. Our version earns \AggRet\% a year with a Sharpe ratio of \AggSharpe, close to the paper. Three of
+the four themes (trade, monetary policy and risk sentiment) match the paper closely. The fourth, the business cycle,
+does not. The likely reason is the data. Those three themes use market prices, which are the same for everyone. The
+business-cycle theme uses economic forecasts, and our free forecasts arrive months later than the paid survey in the
+paper. By then, markets have already moved.
+
+We then asked a harder question: is macro momentum something new, or is it price momentum under another name? In
+1990--2016 it is something new. After we remove what price momentum explains, macro momentum still earns
+\AggAlpha\% a year, and the result holds when we leave out the one theme that is itself built on prices
+(\ExRiskAlpha\% a year). But two results call for care. First, in the ten years after the paper's sample (2017 to
+\OosEnd), the extra return is not there: our estimate is \AggAlphaOos\% a year, with a wide margin of error. Ten
+years is too short to say that the effect is gone, but the new data do not confirm it. Second, the extra return
+depends on speed. If the trade is made one month late, it falls from \DecayAlphaZero\% to \DecayAlphaOne\% a year,
+and after three months it can no longer be told apart from zero.
+
+These results matter for three reasons. For investors, they show that macro momentum was a real and separate source
+of return in the paper's period, but not one to count on without question: it was weak in the last ten years, and it
+rewards only those who act on new information quickly. For researchers, they show that the quality and the timing
+of the data decide the result. The same method gives a strong or a weak business-cycle result with different
+forecast data, so a replication with free data is a fair test of the method but not of the paper's exact numbers.
+More generally, they are a reminder that a strategy that worked for fifty years can stop for ten, and that a test
+on new data is worth more than a better fit on old data. Our study has limits: free forecast data, tests that can
+only detect large effects, and a short out-of-sample period. A next step is to repeat the business-cycle test with
+the paper's forecast data, and to try the same idea on other signals, such as credit spreads and commodity
+prices.
 
 \begin{thebibliography}{9}
 \bibitem{brooks} Brooks, J. (2017). A Half Century of Macro Momentum. AQR Capital Management.
