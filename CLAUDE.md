@@ -120,7 +120,7 @@ comes after the method is fixed.
 - `report/README.md` maps each section to its tables, figures and notebook. Text marked `\todo{}` is still to write.
 - The AQR table is a placeholder until the script runs on a computer that can reach www.aqr.com.
 
-## Extensions (organised 10 Dec 2026; 1 and 2 have priority)
+## Extensions (organised 10 Dec 2026; three extensions, 1 and 2 have priority)
 1. **Alpha vs own TSMOM + XSMOM, 1990-2016** (notebook 02, sections 1-4). Done: see "Full results" above.
 2. **The same test, 2017-present, out-of-sample** (notebook 02, section 5). Done on own benchmarks, 2017-01 to
    2026-11 (119 months): aggregate 2.4% a year, Sharpe 0.19 (own TSMOM 0.56, XSMOM 0.65); alpha -1.7% (t -0.5,
@@ -130,8 +130,9 @@ comes after the method is fixed.
 3. **Signal decay** (notebook 04; `build(delay=n)`, `evaluate.decay_table`; 1993-2016). Done. Aggregate Sharpe by
    signal age: 0 months 1.02, 1 month 0.84, 3 months 0.70, 6 months 0.49, 9 months 0.16. Alpha vs TSMOM + XSMOM:
    7.1% (t 3.1), 5.0% (t 2.1) at 1 month, 2.2% (t 1.1) at 3 months. The alpha needs fast trading.
-4. **New themes or assets (credit spreads, commodity prices).** Not started; needs new data and a decision: new
-   signals for the existing assets, or new assets to trade.
+4. **Credit spreads and commodity prices: future research, not an extension** (decided 10 Dec 2026). Not built.
+   The report lists it in the section "Future research" with the Consensus Economics test, the paper-style trend
+   benchmark and trading costs.
 
 **Business-cycle diagnosis (10 Dec 2026, 1990-2016; in `make_report.py` and the report, not in a notebook).** All 16 growth / inflation portfolios
 have Sharpe near 0 (-0.23 to 0.37): no sign error, the signal has little information. IMF/OECD releases are 2.5
