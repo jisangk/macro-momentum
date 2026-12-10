@@ -17,3 +17,13 @@ data/raw/large/
 .env
 # External data downloaded by scripts (licence terms of the provider)
 data/external/
+
+# Report: cache of slow results (rebuilt by src/make_report.py) and LaTeX build files
+report/_cache/
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.toc
+report/main.pdf

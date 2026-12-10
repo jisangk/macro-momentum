@@ -162,3 +162,19 @@ def test_alpha_confidence_interval():
     assert out.ci_low < out.alpha < out.ci_high
     assert out.ci_high - out.alpha == pytest.approx(1.959964 * out.se_alpha, rel=1e-6)
     assert out.alpha / out.se_alpha == pytest.approx(out.t_alpha)
+
+
+def test_delay_uses_older_signal():
+    """delay=n trades on the signal of t-n: with a signal that forecasts only the next month, the pay-off is gone."""
+    rl, sl = synthetic(seed=3, predictive=3.0)
+    kw = dict(asset_classes=["equities"], themes=["business_cycle"], signals_long=sl, returns_long=rl)
+    key = ("equities", "business_cycle", "long_short")
+    r0, r2 = build(**kw).returns[key], build(delay=2, **kw).returns[key]
+    assert stats(r0)["sharpe"] > 1.0 and abs(stats(r2)["sharpe"]) < 0.6
+    # the weights of delay=2 at t are built from the signal of t-2: changing the last two signal months changes nothing
+    cut = IDX[-3]
+    sl2 = sl.copy()
+    sl2.loc[sl2.month_end > cut, ["signal_z", "direction"]] *= -1
+    w_a = build(delay=2, **kw).weights[key]
+    w_b = build(delay=2, **{**kw, "signals_long": sl2}).weights[key]
+    pd.testing.assert_frame_equal(w_a, w_b)
