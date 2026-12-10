@@ -99,8 +99,8 @@ comes after the method is fixed.
   interval), `extension_inputs()` + `alpha_table()` (the regressions of notebooks 02 and 03).
 - `robustness.py`: survey-only (Phil SPF, HM Treasury, ECB SPF) vs IMF/OECD growth signals for US, GB, EA.
 - `aqr.py`: AQR TSMOM (1985-2026-05) and VME momentum (1972; asset-class series end 2025-01), into `data/external/`.
-- `tests/` (pytest, 19 tests: weights, scaling, timing, no look-ahead, intervals). Notebooks 01 (replication),
-  02 (extension), 03 (robustness, 1990-2016 only).
+- `tests/` (pytest, 26 tests: weights, scaling, timing, no look-ahead, intervals). Notebooks 01 (replication),
+  02 (extensions 1 and 2), 03 (robustness, 1990-2016 only), 04 (extension 3, signal decay).
 
 ## Full results, 32 portfolios (9 Dec 2026, replication window 1990-2016)
 - Aggregate: 12.2% a year, Sharpe 1.06 (t 5.5); paper 13.0%, 1.2 (1970-2016). Correlation with US equities -0.22
@@ -112,6 +112,26 @@ comes after the method is fixed.
   ex risk sentiment 6.2% (t 2.6, CI 1.5 to 10.8). Correlation with own TSMOM 0.46 (paper vs its trend: 0.4).
   So the earlier "no significant alpha" came from the incomplete 12-portfolio version. AQR-factor regressions not
   rerun yet (AQR site not reachable from the cloud workspace; run notebooks 02 and 03 locally).
+
+## Extensions (organised 10 Dec 2026; 1 and 2 have priority)
+1. **Alpha vs own TSMOM + XSMOM, 1990-2016** (notebook 02, sections 1-4). Done: see "Full results" above.
+2. **The same test, 2017-present, out-of-sample** (notebook 02, section 5). Done on own benchmarks, 2017-01 to
+   2026-11 (119 months): aggregate 2.4% a year, Sharpe 0.19 (own TSMOM 0.56, XSMOM 0.65); alpha -1.7% (t -0.5,
+   CI -8.3 to 4.8); ex risk sentiment -3.7% (t -1.2). Full 1990-2026: alpha 5.1% (t 2.7); ex risk 3.2% (t 1.6).
+   Short rates keep their alpha out-of-sample (6.6%, t 2.0); equities turn negative (-5.9%, t -2.1). Worst years:
+   2021 (-18.7%) and 2026 (-12.8%). The alpha of 1990-2016 is not confirmed out-of-sample; the interval is wide.
+3. **Signal decay** (notebook 04; `build(delay=n)`, `evaluate.decay_table`; 1993-2016). Done. Aggregate Sharpe by
+   signal age: 0 months 1.02, 1 month 0.84, 3 months 0.70, 6 months 0.49, 9 months 0.16. Alpha vs TSMOM + XSMOM:
+   7.1% (t 3.1), 5.0% (t 2.1) at 1 month, 2.2% (t 1.1) at 3 months. The alpha needs fast trading.
+4. **New themes or assets (credit spreads, commodity prices).** Not started; needs new data and a decision: new
+   signals for the existing assets, or new assets to trade.
+
+**Business-cycle diagnosis (10 Dec 2026, 1990-2016; not in a notebook yet).** All 16 growth / inflation portfolios
+have Sharpe near 0 (-0.23 to 0.37): no sign error, the signal has little information. IMF/OECD releases are 2.5
+months old on average. Markets lead the forecasts: the growth signal correlates most with the 12-month equity return
+of 3-6 months earlier (0.5; same month 0.33). With the signal known n months earlier (`delay=-n`, not tradable, an
+upper bound) the theme Sharpe is 0.09 (n=0), 0.25 (3), 0.60 (6), 0.94 (9); paper 0.5. Timeliness explains part of
+the gap; a real test needs Consensus Economics data.
 
 ## Earlier results (12 portfolios: 3 themes x equities, currencies; superseded)
 - Aggregate Sharpe: 1990s 0.92, 2000s 0.42, 2010-16 0.41, 1990-2016 0.62 (t 3.2); 2017-2026 -0.32. Paper 1.2.
