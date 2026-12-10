@@ -43,7 +43,12 @@ the four extensions; a summary of the results.}
 \todo{One paragraph for each data set. The details are in the README of each folder in \texttt{data/clean/}.}
 \begin{itemize}
 \item \textbf{Signals.} Business cycle: 1-year change in growth and inflation forecasts (IMF, OECD, central-bank
-  surveys; the paper uses Consensus Economics). Trade: 1-year change in the trade-weighted exchange rate. Monetary:
+  surveys; the paper uses Consensus Economics\footnote{Consensus Economics is a commercial survey of private
+  forecasters, published each month, with a history from 1989. It is sold under licence (for example, as an add-on
+  to LSEG Datastream), and we did not have access to it. Our sources are free, but the IMF and the OECD publish
+  only two times a year. The business-cycle theme is thus the one theme for which our input data differ from the
+  paper's; the other three themes use market prices. We could not test whether the paper's data source would close
+  the gap in the business-cycle results (Section~\ref{sec:bc}).}). Trade: 1-year change in the trade-weighted exchange rate. Monetary:
   1-year change in the 2-year yield. Risk sentiment: 12-month equity excess return.
 \item \textbf{Returns.} Equity indices, currency forwards, 10-year government bonds, 3-month interest-rate futures.
 \item \textbf{Samples.} Replication window: 1990--2016. Out-of-sample: 2017 to \OosEnd{} (\OosMonths{} months), used
