@@ -12,6 +12,7 @@ The report never holds a hand-typed result: change the code, run this script, an
 Sample rule: methods are fixed on 1990-2016. 2017-present appears only in the "out-of-sample" outputs.
 """
 import argparse
+import re
 from pathlib import Path
 
 import matplotlib
@@ -320,6 +321,47 @@ def aqr_table(Y):
                 groups=[("", 1), ("1990--2016", 3), ("2017--present", 3)])
 
 
+# ------------------------------------------------------------------------------------ regression tables
+def regression_tables(Y, PM):
+    """Regression tables in the usual journal layout (stargazer): one column per regression, coefficients with
+    Newey-West standard errors in parentheses and significance stars. Same fits as `alpha_table`."""
+    from stargazer.stargazer import Stargazer
+
+    def fit(y, sample):
+        b = ev.BENCH_OWN.get(y, list(ev.DEFAULT_OWN))
+        a, z = ev.SAMPLES[sample]
+        return ev.alpha_fit(Y[y].loc[a:z], PM[b].loc[a:z])
+
+    def table(name, fits, columns, groups=None, lines=()):
+        sg = Stargazer(fits)
+        sg.covariate_order(["Alpha", "TSMOM", "XSMOM"])
+        sg.rename_covariates({"Alpha": "Alpha (\\% a year)"})
+        sg.dependent_variable_name("monthly excess return of macro momentum")
+        if groups:
+            sg.custom_columns([g for g, _ in groups], [n for _, n in groups])
+        sg.show_model_numbers(True)
+        sg.show_degrees_of_freedom(False)
+        sg.show_residual_std_err = sg.show_f_statistic = sg.show_adj_r2 = False
+        sg.significant_digits(2)
+        for label, values in [("Sample", columns)] + list(lines):
+            sg.add_line(label, values)
+        sg.add_custom_notes(["Newey--West standard errors (6 lags) in parentheses."])
+        tex = sg.render_latex(only_tabular=True)
+        tex = re.sub(r"(?<=[ (])-(?=\d)", "$-$", tex).replace("$^{}$", "")          # minus signs; no empty stars
+        (TABLES / f"{name}.tex").write_text("% Written by src/make_report.py (stargazer). Do not edit by hand.\n"
+                                            + tex + "\n")
+        print("table ", name)
+
+    three = [IS_NAME, OOS_NAME, ALL_NAME]
+    labels = ["1990--2016", "2017--present", "1990--present"]
+    table("reg_aggregate", [fit(y, s) for y in ["aggregate", "aggregate_ex_risk"] for s in three], labels * 2,
+          groups=[("All four themes", 3), ("Without risk sentiment", 3)])
+    table("reg_themes", [fit(y, s) for y in PAPER_THEMES for s in [IS_NAME, OOS_NAME]],
+          ["1990--2016", "2017--present"] * 4, groups=[(LABEL[t], 2) for t in PAPER_THEMES])
+    table("reg_asset_classes", [fit(y, s) for y in ACS for s in [IS_NAME, OOS_NAME]],
+          ["1990--2016", "2017--present"] * 4, groups=[(LABEL[a], 2) for a in ACS])
+
+
 # --------------------------------------------------------------------------------------------- extension 3
 def extension_3(fresh):
     decay = cached("decay", decay_table, fresh)
@@ -438,6 +480,7 @@ def main(fresh=False):
 
     replication(macro)
     extensions_1_2(Y, PM)
+    regression_tables(Y, PM)
     aqr_table(Y)
     extension_3(fresh)
     business_cycle(macro, fresh)

@@ -48,6 +48,17 @@ def perf_table(returns, periods=None, stat="ann_ret"):
     return pd.DataFrame(out)
 
 
+def alpha_fit(y, X, lags=6, names=("TSMOM", "XSMOM")):
+    """The statsmodels fit behind `alpha_regression`, for regression tables (stargazer).
+    Returns are multiplied by 1200, so the constant ("Alpha") is in % a year; the betas do not change.
+    The benchmark columns are renamed to `names`, so that fits with different benchmarks share table rows."""
+    X = pd.DataFrame(X)
+    d = pd.concat([y.rename("y"), X], axis=1).dropna() * 1200
+    d.columns = ["y"] + list(names)[:X.shape[1]]
+    exog = sm.add_constant(d.drop(columns="y")).rename(columns={"const": "Alpha"})
+    return sm.OLS(d["y"], exog).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+
+
 def alpha_regression(y, X, lags=6, level=0.95):
     """OLS of y on X (both monthly). Newey-West (HAC) standard errors with `lags` lags.
     Returns a Series: alpha (annualised, decimal), its standard error, t-stat and `level` confidence interval
