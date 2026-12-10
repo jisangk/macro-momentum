@@ -43,7 +43,12 @@ the four extensions; a summary of the results.}
 \todo{One paragraph for each data set. The details are in the README of each folder in \texttt{data/clean/}.}
 \begin{itemize}
 \item \textbf{Signals.} Business cycle: 1-year change in growth and inflation forecasts (IMF, OECD, central-bank
-  surveys; the paper uses Consensus Economics). Trade: 1-year change in the trade-weighted exchange rate. Monetary:
+  surveys; the paper uses Consensus Economics\footnote{Consensus Economics is a commercial survey of private
+  forecasters, published each month, with a history from 1989. It is sold under licence (for example, as an add-on
+  to LSEG Datastream), and we did not have access to it. Our sources are free, but the IMF and the OECD publish
+  only two times a year. The business-cycle theme is thus the one theme for which our input data differ from the
+  paper's; the other three themes use market prices. We could not test whether the paper's data source would close
+  the gap in the business-cycle results (Section~\ref{sec:bc}).}). Trade: 1-year change in the trade-weighted exchange rate. Monetary:
   1-year change in the 2-year yield. Risk sentiment: 12-month equity excess return.
 \item \textbf{Returns.} Equity indices, currency forwards, 10-year government bonds, 3-month interest-rate futures.
 \item \textbf{Samples.} Replication window: 1990--2016. Out-of-sample: 2017 to \OosEnd{} (\OosMonths{} months), used
@@ -99,8 +104,14 @@ We build TSMOM and XSMOM on the same assets, with the same risk model and volati
 Standard errors are Newey--West with 6 lags. In 1990--2016 the Sharpe ratios are \TsSharpe{} (TSMOM) and \XsSharpe{}
 (XSMOM), and their correlations with aggregate macro momentum are \CorrTs{} and \CorrXs.
 
-One overlap is important. The risk-sentiment signal for equities \emph{is} the 12-month equity return. So we also
-report macro momentum \emph{without} the risk-sentiment theme, which is the clean test.
+\paragraph{Macro momentum without risk sentiment.} One overlap is important. The risk-sentiment theme uses the
+12-month return of a country's equity market as its signal, and that is also the price momentum signal for
+equities. The long-short risk-sentiment portfolio in equities is thus the same portfolio as equity XSMOM, and the
+theme as a whole is price momentum by construction. A regression of macro momentum on price momentum then has
+price momentum on both sides. So we also report macro momentum \emph{without} the risk-sentiment theme: we build
+the aggregate again from the 24 portfolios of the other three themes and scale it to 10\% volatility (we do not
+subtract returns). This version is our addition; the paper keeps all four themes. It is the stricter test of the
+question ``does macro information add to price momentum?''.
 
 % ---------------------------------------------------------------------------------------------------------
 \section{Replication, 1990--2016}
@@ -139,6 +150,15 @@ the alpha.}
 \tab{alpha_insample}
 \end{table}
 
+Table~\ref{tab:regagg} shows the same regressions in the usual layout, with the two benchmark betas, for the three
+samples.
+
+\begin{table}[!htbp]\centering
+\caption{Macro momentum on own TSMOM and XSMOM: aggregate portfolio. Returns are in \% a year, so the constant is
+the annual alpha.}\label{tab:regagg}
+\resizebox{\textwidth}{!}{\input{tables/reg_aggregate.tex}}
+\end{table}
+
 % ---------------------------------------------------------------------------------------------------------
 \section{Extension 2: out-of-sample, 2017 to \OosEnd}
 The method is the one fixed on 1990--2016; nothing was chosen on the new data. In the \OosMonths{} new months the
@@ -171,6 +191,18 @@ wide: ten years cannot separate ``no alpha'' from ``ten weak years''. Which asse
 \begin{table}[!htbp]\centering
 \caption{Calendar-year excess returns (\%), out of sample.}\label{tab:oosyears}
 \tab{oos_years}
+\end{table}
+
+\begin{table}[!htbp]\centering
+\caption{Macro momentum on own TSMOM and XSMOM, by theme. Benchmarks: TSMOM and XSMOM across all asset
+classes.}\label{tab:regthemes}
+\resizebox{\textwidth}{!}{\input{tables/reg_themes.tex}}
+\end{table}
+
+\begin{table}[!htbp]\centering
+\caption{Macro momentum on own TSMOM and XSMOM, by asset class. Benchmarks: TSMOM and XSMOM of the same asset
+class.}\label{tab:regacs}
+\resizebox{\textwidth}{!}{\input{tables/reg_asset_classes.tex}}
 \end{table}
 
 % ---------------------------------------------------------------------------------------------------------

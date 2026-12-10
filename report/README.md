@@ -25,8 +25,8 @@ Run it on a computer that can reach www.aqr.com: only then is the AQR table (app
 | Section of `main.tex` | Tables | Figures | Notebook with the same analysis |
 |---|---|---|---|
 | Replication | `replication_composites`, `replication_32` | `replication_vs_paper` | `01_portfolios` |
-| Extension 1: alpha, 1990-2016 | `alpha_insample` | `alpha_intervals` | `02_extension_alpha` |
-| Extension 2: 2017-present | `oos_performance`, `alpha_samples`, `alpha_oos`, `oos_years` | `cumulative`, `alpha_intervals` | `02_extension_alpha` |
+| Extension 1: alpha, 1990-2016 | `alpha_insample`, `reg_aggregate` (stargazer) | `alpha_intervals` | `02_extension_alpha` |
+| Extension 2: 2017-present | `oos_performance`, `alpha_samples`, `alpha_oos`, `oos_years`, `reg_themes`, `reg_asset_classes` (stargazer) | `cumulative`, `alpha_intervals` | `02_extension_alpha` |
 | Extension 3: signal decay | `decay` | `decay` | `04_signal_decay` |
 | Business-cycle diagnosis | `bc_cells`, `bc_leadlag`, `bc_timing` | `bc_timing` | none (only here) |
 | Appendix: AQR factors | `alpha_aqr` | | `02_extension_alpha` |
