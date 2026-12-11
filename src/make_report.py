@@ -64,6 +64,8 @@ def fmt(x, d=1):
     if isinstance(x, str):
         return x
     s = f"{x:.{d}f}"
+    if float(s) == 0:
+        s = s.lstrip("-")                                               # no "-0.00"
     return s.replace("-", "$-$") if s.startswith("-") else s
 
 
@@ -132,12 +134,13 @@ def replication(macro):
         for p, paper_row in [("1990s", "1990s"), ("2000s", "2000s"), ("2010-2016", "2010-2016")]:
             r += [fmt(stats(sub(comp[c], PERIODS[p]))["ann_ret"] * 100), fmt(float(PAPER_EXHIBIT3.loc[paper_row, c]))]
         s = stats(sub(comp[c], IS))
-        r += [fmt(s["ann_ret"] * 100), fmt(s["sharpe"], 2), fmt(float(PAPER_EXHIBIT3.loc["1970-2016", c])),
-              fmt(float(PAPER_FULL_SHARPE[c]), 1)]
+        r += [fmt(s["ann_ret"] * 100), fmt(s["ann_vol"] * 100), fmt(s["sharpe"], 2),
+              fmt(float(PAPER_EXHIBIT3.loc["1970-2016", c])), fmt(float(PAPER_FULL_SHARPE[c]), 1)]
         rows.append(r)
     write_table("replication_composites", rows,
-                ["", "Ours", "Paper", "Ours", "Paper", "Ours", "Paper", "Return", "Sharpe", "Return", "Sharpe"],
-                groups=[("", 1), ("1990s", 2), ("2000s", 2), ("2010--2016", 2), ("Ours, 1990--2016", 2),
+                ["", "Ours", "Paper", "Ours", "Paper", "Ours", "Paper", "Return", "Vol.", "Sharpe", "Return",
+                 "Sharpe"],
+                groups=[("", 1), ("1990s", 2), ("2000s", 2), ("2010--2016", 2), ("Ours, 1990--2016", 3),
                         ("Paper, 1970--2016", 2)])
 
     rows = []
@@ -146,10 +149,17 @@ def replication(macro):
                                    for t in PAPER_THEMES for k in ["long_short", "directional"]])
     write_table("replication_32", rows, [""] + ["L-S", "Dir."] * 4,
                 groups=[("", 1)] + [(LABEL[t], 2) for t in PAPER_THEMES])
+    rows = []
+    for ac in ACS:
+        rows.append([LABEL[ac]] + [fmt(stats(sub(macro[ac, t, k], IS))["ann_vol"] * 100)
+                                   for t in PAPER_THEMES for k in ["long_short", "directional"]])
+    write_table("replication_32_vol", rows, [""] + ["L-S", "Dir."] * 4,
+                groups=[("", 1)] + [(LABEL[t], 2) for t in PAPER_THEMES])
 
     agg = stats(sub(comp["aggregate"], IS))
     number("AggRet", agg["ann_ret"] * 100)
     number("AggSharpe", agg["sharpe"], 2)
+    number("AggVol", agg["ann_vol"] * 100)
     number("AggT", agg["t_stat"])
     number("BcRet", stats(sub(comp["business_cycle"], IS))["ann_ret"] * 100)
     number("BcSharpe", stats(sub(comp["business_cycle"], IS))["sharpe"], 2)
@@ -221,10 +231,33 @@ def extensions_1_2(Y, PM):
         if c in ("business_cycle", "equities", "ALL_TSMOM"):
             rows.append("---")
         a, b = stats(sub(both[c], IS)), stats(sub(both[c], OOS))
-        rows.append([LABEL[c], fmt(a["ann_ret"] * 100), fmt(a["sharpe"], 2), fmt(b["ann_ret"] * 100),
-                     fmt(b["sharpe"], 2)])
-    write_table("oos_performance", rows, ["", "Return", "Sharpe", "Return", "Sharpe"],
-                groups=[("", 1), ("1990--2016", 2), ("2017--present", 2)])
+        rows.append([LABEL[c], fmt(a["ann_ret"] * 100), fmt(a["ann_vol"] * 100), fmt(a["sharpe"], 2),
+                     fmt(b["ann_ret"] * 100), fmt(b["ann_vol"] * 100), fmt(b["sharpe"], 2)])
+    write_table("oos_performance", rows, ["", "Return", "Vol.", "Sharpe", "Return", "Vol.", "Sharpe"],
+                groups=[("", 1), ("1990--2016", 3), ("2017--present", 3)])
+
+    # correlation of each strategy with equity and bond returns (US market, and the equal-weight average of all
+    # markets in our data), monthly excess returns
+    r = load_returns()
+    mk = {}
+    for ac, lab in [("equities", "eq"), ("bonds", "bd")]:
+        w = r[r.asset_class == ac].pivot(index="month_end", columns="country", values="excess_return")
+        mk[f"us_{lab}"], mk[f"all_{lab}"] = w["US"], w.mean(axis=1)
+    mk = pd.DataFrame(mk)
+    rows = []
+    for c in both.columns:
+        if c in ("business_cycle", "equities", "ALL_TSMOM"):
+            rows.append("---")
+        row = [LABEL[c]]
+        for period in (IS, OOS):
+            d = sub(pd.concat([both[c], mk], axis=1, sort=True), period)
+            row += [fmt(d[c].corr(d[m]), 2) for m in ["us_eq", "all_eq", "us_bd", "all_bd"]]
+        rows.append(row)
+    write_table("correlations", rows, [""] + ["US", "All", "US", "All"] * 2,
+                groups=[("", 1), ("Equities, 1990--2016", 2), ("Bonds, 1990--2016", 2),
+                        ("Equities, 2017--present", 2), ("Bonds, 2017--present", 2)])
+    d = sub(pd.concat([both["aggregate"], mk], axis=1, sort=True), IS)
+    number("CorrUsBd", d["aggregate"].corr(d["us_bd"]), 2)
 
     yr = sub(both[["aggregate", "aggregate_ex_risk", "ALL_TSMOM", "ALL_XSMOM"]], OOS)
     yr = yr.groupby(yr.index.year).sum() * 100

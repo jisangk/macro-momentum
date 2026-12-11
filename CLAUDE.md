@@ -103,8 +103,8 @@ comes after the method is fixed.
   02 (extensions 1 and 2), 03 (robustness, 1990-2016 only), 04 (extension 3, signal decay).
 
 ## Full results, 32 portfolios (9 Dec 2026, replication window 1990-2016)
-- Aggregate: 12.2% a year, Sharpe 1.06 (t 5.5); paper 13.0%, 1.2 (1970-2016). Correlation with US equities -0.22
-  (paper -0.22). By decade: 1990s 15.8 (paper 14.1), 2000s 14.0 (15.4), 2010-16 4.7 (6.5).
+- Aggregate: 12.2% a year, Sharpe 1.06 (t 5.5); paper 13.0%, 1.2 (1970-2016). Correlation with US equities -0.19
+  (paper -0.22; ours is -0.22 on 1990-2026), with US 10-year bonds 0.03. By decade: 1990s 15.8 (paper 14.1), 2000s 14.0 (15.4), 2010-16 4.7 (6.5).
 - Themes: monetary 9.6 (paper 9.8), risk sentiment 8.9 (8.8), trade 6.2 (6.5), business cycle 1.0 (6.2).
   Asset classes: equities 6.1 (8.2), currencies 8.1 (6.8), bonds 4.2 (5.6), rate futures 10.8 (8.8).
 - The business cycle still fails with all four asset classes: the one theme that does not replicate.
