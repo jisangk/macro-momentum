@@ -116,11 +116,12 @@ markets give less diversification in each portfolio. They do not affect the sign
 risk-sentiment themes, which start in 1967 to 1972. We did not test how the results change with the paper's longer
 series.
 
-\paragraph{Business-cycle signal.} The paper uses forecasts from Consensus Economics\footnote{Consensus Economics is
+\paragraph{Business-cycle signal.} The paper uses forecasts from Consensus Economics and the OECD\footnote{Consensus Economics is
 a commercial survey of private forecasters, published each month, with a history from 1989. It is sold under
 licence (for example, as an add-on to LSEG Datastream), and we did not have access to it. Our sources are free, but
-the IMF and the OECD publish only two times a year. The business-cycle theme is thus the one theme for which our
-input data differ from the paper's; the other three themes use market prices. We could not test whether the paper's
+the IMF and the OECD publish only two times a year. The business-cycle theme is thus the theme for which our
+input data differ most from the paper's; the other three themes use market prices, which differ little between
+providers. We could not test whether the paper's
 data source would close the gap in the business-cycle results (Section~\ref{sec:bc}).}. We use the IMF
 \emph{World Economic Outlook} and the OECD \emph{Economic Outlook} (two releases a year each), and three surveys of
 professional forecasters: the Philadelphia Fed survey (United States), the ECB survey (euro area) and the HM
@@ -166,21 +167,57 @@ its short-rate futures. Growth and inflation have opposite signs for equities, s
 an inflation portfolio and average them into the business-cycle theme.
 
 \begin{table}[!htbp]\centering
-\caption{Sign of the position when the measure rises ($+$ = long, $-$ = short). From Exhibit~1 of the paper.}
+\caption{Signals: construction, data source and sign of the position, ours against the paper (its Exhibit~1).
+Signs: $+$ = long when the measure rises, $-$ = short; Eq.\ = equity indices, FX = currencies, Bd.\ = government
+bonds, IR = interest-rate futures. The signs are the same in the paper and in our code.}
 \label{tab:signs}
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{@{}p{2.3cm}p{3.1cm}p{2.1cm}p{3.6cm}cccc@{}}
 \toprule
-Measure (1-year change) & Equities & Currencies & Bonds & Short rates \\
+Theme & Signal (paper) & Source (paper) & Source and construction (ours) & Eq. & FX & Bd. & IR \\
 \midrule
-Growth forecast & $+$ & $+$ & $-$ & $-$ \\
-Inflation forecast & $-$ & $+$ & $-$ & $-$ \\
-Trade: depreciation of the currency & $+$ & $-$ & $-$ & $-$ \\
-Monetary: rise in the 2-year yield & $-$ & $+$ & $-$ & $-$ \\
-Risk sentiment: equity return & $+$ & $+$ & $-$ & $-$ \\
+Business cycle: growth & 1-year change in the GDP growth forecast & Consensus Economics, OECD &
+  IMF, OECD and three surveys; 1-year change in a 12-month-ahead forecast & $+$ & $+$ & $-$ & $-$ \\[2pt]
+Business cycle: inflation & 1-year change in the inflation forecast & Consensus Economics, OECD &
+  as growth, with CPI inflation & $-$ & $+$ & $-$ & $-$ \\[2pt]
+International trade & 1-year depreciation of the currency against an export-weighted basket & Datastream &
+  BIS narrow trade-weighted index; 1-year change, index of month $t-1$ & $+$ & $-$ & $-$ & $-$ \\[2pt]
+Monetary policy & 1-year change in the 2-year yield & Bloomberg &
+  Bloomberg 2-year yield from 1992; 3-month rate before 1992 and for Hong Kong & $-$ & $+$ & $-$ & $-$ \\[2pt]
+Risk sentiment & 1-year excess return of the equity market & Datastream &
+  MSCI and Ken French library; 12-month excess return & $+$ & $+$ & $-$ & $-$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Are our signals the same as the paper's?} The definitions are the same: each signal is the 1-year change
+that Exhibit~1 of the paper names, with the same signs. The data sources differ, and so do some details of the
+construction (Table~\ref{tab:signs}).
+\begin{enumerate}
+\item \textbf{Business cycle: the largest difference.} The paper uses Consensus Economics and the OECD. We share
+  the OECD, but we replace Consensus Economics with the IMF and three surveys. The paper does not say how it
+  combines its two sources; we assume that Consensus Economics is its main source from 1990, when that survey
+  starts. Our construction of a 12-month-ahead forecast from calendar-year forecasts is our own; the paper does not
+  give its horizon. The IMF and the OECD publish two times a year, so our signal changes less often than a signal
+  from a monthly survey.
+\item \textbf{International trade: a different basket.} The paper measures the currency against an export-weighted
+  basket. The BIS index weights trading partners by both imports and exports. The BIS index is also a monthly
+  average, not a month-end value, and we use it with a lag of one month because of its publication date. Our
+  series is positive for an appreciation, so our code uses the opposite signs to Table~\ref{tab:signs}; the
+  positions are the same.
+\item \textbf{Monetary policy: the same source, a shorter history.} Our 2-year yields are from Bloomberg, as in the
+  paper, but they are complete only from 1992. Before 1992, and for Hong Kong, we use the 1-year change in the
+  3-month rate. The signal at the start of our sample (1990--1991) is thus built on a different rate. New
+  Zealand's 2-year yield has gaps that we fill with the 2-year swap rate.
+\item \textbf{Risk sentiment: a different index provider.} The paper takes equity returns from Datastream; ours
+  are MSCI and Ken French library returns. Both are broad country indices, so we expect this difference to be
+  small. The paper does not say how the directional portfolio decides between long and short for this theme; we
+  compare the 12-month return with the country's own average up to that date.
+\item \textbf{The euro area.} Before 1999 our euro-area signals are those of Germany.
+\end{enumerate}
+The three themes that use market prices replicate closely (Section~\ref{sec:replication}), which suggests that the
+differences in points 2 to 4 are not important. The business-cycle theme does not, which is consistent with
+point 1 (Section~\ref{sec:bc}).
 
 \paragraph{Step 2: two portfolios for each signal and asset class.} Let $s_{i,t}$ be the signal of country $i$ at
 the end of month $t$, with the sign of Table~\ref{tab:signs}, and let $\sigma_{i,t}$ be the volatility of the asset
@@ -219,7 +256,7 @@ Our code has tests that check this timing and that no later data enter a weight.
 volatility is the standard deviation of monthly returns times $\sqrt{12}$. The Sharpe ratio is the first divided
 by the second. We do not subtract trading costs.
 
-\paragraph{Differences from the paper.} (i) The forecast data of the business-cycle theme (Section~\ref{sec:data}).
+\paragraph{Other differences from the paper.} (i) The data sources of the signals (Table~\ref{tab:signs}).
 (ii) The sample starts in 1990, not 1970. (iii) We trade the same markets as the paper, but several of
 our return series start later (Table~\ref{tab:markets}). (iv) The paper says that long-short weights are
 adjusted for volatility but does not give the formula; we divide by the asset's volatility. The results are almost
@@ -277,7 +314,7 @@ subtract returns). This version is our addition; the paper keeps all four themes
 question ``does macro information add to price momentum?''.
 
 % ---------------------------------------------------------------------------------------------------------
-\section{Replication, 1990--2016}
+\section{Replication, 1990--2016}\label{sec:replication}
 Table~\ref{tab:replication} compares each composite portfolio with Exhibit~3 of the paper. The aggregate earns
 \AggRet\% a year with an annualised volatility of \AggVol\% and a Sharpe ratio of \AggSharpe{} ($t=\AggT$); its correlation is \CorrUsEq{} with US equities and \CorrUsBd{} with US 10-year bonds
 (Table~\ref{tab:corr} gives the correlations of every strategy).
