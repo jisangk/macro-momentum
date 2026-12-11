@@ -39,7 +39,9 @@ PAPER_THEMES = ["business_cycle", "trade", "monetary", "risk_sentiment"]
 LABEL = {"equities": "Equities", "currencies": "Currencies", "bonds": "Bonds", "short_rates": "Short rates",
          "business_cycle": "Business cycle", "trade": "Trade", "monetary": "Monetary",
          "risk_sentiment": "Risk sentiment", "aggregate": "Aggregate",
-         "aggregate_ex_risk": "Aggregate ex risk sentiment", "equities_ex_risk": "Equities ex risk sent.",
+         "aggregate_ex_risk": "Aggregate ex risk sentiment", "aggregate_ex_business_cycle": "Aggregate ex business cycle",
+         "aggregate_ex_trade": "Aggregate ex trade", "aggregate_ex_monetary": "Aggregate ex monetary",
+         "equities_ex_risk": "Equities ex risk sent.",
          "currencies_ex_risk": "Currencies ex risk sent.", "bonds_ex_risk": "Bonds ex risk sent.",
          "short_rates_ex_risk": "Short rates ex risk sent.", "ALL_TSMOM": "Own TSMOM", "ALL_XSMOM": "Own XSMOM",
          "long_short": "Long-short", "directional": "Directional", "bc_growth": "Growth", "bc_inflation": "Inflation"}
@@ -189,6 +191,10 @@ def replication(macro):
 # ------------------------------------------------------------------------------------ extensions 1 and 2
 SERIES_MAIN = ["aggregate", "aggregate_ex_risk", "business_cycle", "trade", "monetary", "risk_sentiment",
                "equities", "currencies", "bonds", "short_rates"]
+# Table alpha_samples also leaves out each other theme in turn (the aggregate rebuilt from the other 24 portfolios).
+EX_THEME = {t: f"aggregate_ex_{t}" for t in PAPER_THEMES if t != "risk_sentiment"}
+SERIES_SAMPLES = (["aggregate"] + list(EX_THEME.values()) + ["aggregate_ex_risk"]
+                  + [c for c in SERIES_MAIN if c not in ("aggregate", "aggregate_ex_risk")])
 
 
 def extensions_1_2(Y, PM):
@@ -210,7 +216,7 @@ def extensions_1_2(Y, PM):
 
     # alpha in the three samples + out-of-sample alpha with the betas fixed on 1990-2016
     rows = []
-    for y in SERIES_MAIN:
+    for y in SERIES_SAMPLES:
         if y in ("business_cycle", "equities"):
             rows.append("---")
         b = ev.BENCH_OWN.get(y, list(ev.DEFAULT_OWN))
@@ -505,7 +511,10 @@ def main(fresh=False):
     macro = build().returns
     macro_ex = build(themes=["business_cycle", "trade", "monetary"]).returns
     pm, _ = build_price_momentum()
+    ex_theme = {name: build(themes=[t for t in PAPER_THEMES if t != left_out]).returns["ALL", "ALL", "ALL"]
+                for left_out, name in EX_THEME.items()}
     Y = pd.DataFrame({"aggregate": macro["ALL", "ALL", "ALL"], "aggregate_ex_risk": macro_ex["ALL", "ALL", "ALL"],
+                      **ex_theme,
                       **{t: macro["ALL", t, "ALL"] for t in PAPER_THEMES},
                       **{a: macro[a, "ALL", "ALL"] for a in ACS},
                       **{f"{a}_ex_risk": macro_ex[a, "ALL", "ALL"] for a in ACS}})
