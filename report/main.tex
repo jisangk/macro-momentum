@@ -19,7 +19,7 @@
 \newcommand{\tab}[1]{\begin{center}\small\input{tables/#1.tex}\end{center}}
 
 \title{Macro Momentum After Price Momentum:\\ A Replication and Extension of Brooks (2017)}
-\author{Steven Goetz \and \todo{Person 2} \and Maya Chu \and Jisang Kymm}
+\author{Steven Goetz \and Ayush Bobra \and Maya Chu \and Jisang Kymm}
 \date{ECO 472, Princeton University, Fall 2026}
 
 \begin{document}
@@ -39,28 +39,146 @@ alpha is \AggAlphaOos\% ($t=\AggAlphaTOos$). The alpha falls quickly when the tr
 the three extensions; a summary of the results.}
 
 % ---------------------------------------------------------------------------------------------------------
-\section{Data}
-\todo{One paragraph for each data set. The details are in the README of each folder in \texttt{data/clean/}.}
-\begin{itemize}
-\item \textbf{Signals.} Business cycle: 1-year change in growth and inflation forecasts (IMF, OECD, central-bank
-  surveys; the paper uses Consensus Economics\footnote{Consensus Economics is a commercial survey of private
-  forecasters, published each month, with a history from 1989. It is sold under licence (for example, as an add-on
-  to LSEG Datastream), and we did not have access to it. Our sources are free, but the IMF and the OECD publish
-  only two times a year. The business-cycle theme is thus the one theme for which our input data differ from the
-  paper's; the other three themes use market prices. We could not test whether the paper's data source would close
-  the gap in the business-cycle results (Section~\ref{sec:bc}).}). Trade: 1-year change in the trade-weighted exchange rate. Monetary:
-  1-year change in the 2-year yield. Risk sentiment: 12-month equity excess return.
-\item \textbf{Returns.} Equity indices, currency forwards, 10-year government bonds, 3-month interest-rate futures.
-\item \textbf{Samples.} Replication window: 1990--2016. Out-of-sample: 2017 to \OosEnd{} (\OosMonths{} months), used
-  only after the method was fixed.
-\end{itemize}
+\section{Data}\label{sec:data}
+All series are monthly and dated at the last calendar day of the month. A value enters a signal only from the
+first month-end at which it was public. The data cover 16 economies: Australia, Canada, Denmark, France, Germany,
+Hong Kong, Italy, Japan, the Netherlands, New Zealand, Spain, Sweden, Switzerland, the United Kingdom, the United
+States and the euro area. Before 1999 the euro-area signals are those of Germany. Table~\ref{tab:data} gives an
+overview. We used free sources where possible; the futures, forward and yield series are from Bloomberg.
+
+\begin{table}[!htbp]\centering
+\caption{Data overview. The start is the first month of the series; each portfolio starts later, when three
+markets have 36 months of returns.}\label{tab:data}
+\small
+\begin{tabular}{p{3.0cm}p{6.6cm}p{2.6cm}l}
+\toprule
+ & Measure & Source & Start \\
+\midrule
+\multicolumn{4}{l}{\emph{Signals (16 economies)}} \\
+Business cycle & 1-year change in the 12-month-ahead forecast of real GDP growth, and of CPI inflation &
+  IMF, OECD, central-bank surveys & 1990 \\
+International trade & 1-year change in the trade-weighted exchange rate & BIS & 1967 \\
+Monetary policy & 1-year change in the 2-year government yield (3-month rate before 1992) & Bloomberg, FRED & 1972 \\
+Risk sentiment & 12-month excess return of the equity market & as equity returns & 1972 \\
+\midrule
+\multicolumn{4}{l}{\emph{Returns (excess of cash)}} \\
+Equities (15) & Total return of the country index, local currency, minus the cash rate &
+  MSCI, Ken French library & 1970 \\
+Currencies (8) & Buy the currency 1 month forward, sell at spot (against the US dollar) & Bloomberg, FRED & 1984 \\
+10-year bonds (9) & Bond futures; a duration model on 10-year yields where no future exists & Bloomberg & 1970 \\
+Short rates (7) & 3-month interest-rate futures & Bloomberg & 1986 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Business-cycle signal.} The paper uses forecasts from Consensus Economics\footnote{Consensus Economics is
+a commercial survey of private forecasters, published each month, with a history from 1989. It is sold under
+licence (for example, as an add-on to LSEG Datastream), and we did not have access to it. Our sources are free, but
+the IMF and the OECD publish only two times a year. The business-cycle theme is thus the one theme for which our
+input data differ from the paper's; the other three themes use market prices. We could not test whether the paper's
+data source would close the gap in the business-cycle results (Section~\ref{sec:bc}).}. We use the IMF
+\emph{World Economic Outlook} and the OECD \emph{Economic Outlook} (two releases a year each), and three surveys of
+professional forecasters: the Philadelphia Fed survey (United States), the ECB survey (euro area) and the HM
+Treasury comparison of independent forecasts (United Kingdom). The IMF and the OECD give forecasts for calendar
+years. In month $m$ of a year we build a 12-month-ahead forecast as a weighted average of the forecasts for the
+current year and the next year, with weights $(12-m)/12$ and $m/12$. The signal is the change in this forecast over
+12 months, from the newest release that was public at each date. We do not take a change across a change in the
+definition of the inflation measure. Where a country has more than one source, we average the standardised
+changes. Our signal has a correlation of 0.75 to 0.94 with the survey-based signal where both exist.
+
+\paragraph{Trade, monetary and risk-sentiment signals.} The trade signal is the 12-month change in the narrow
+trade-weighted exchange rate of the BIS. The BIS publishes the index about three weeks after the month, so the
+signal at month $t$ uses the index of month $t-1$. The monetary signal is the 12-month change in the 2-year
+government yield. Before 1992, and for Hong Kong, we use the 3-month interest rate, because the 2-year series do
+not exist. The risk-sentiment signal is the excess return of the country's equity market over the last 12 months.
+
+\paragraph{Returns.} All returns are excess returns. \emph{Equities:} MSCI total-return indices from 2001 and the
+country returns of the Ken French data library before that, minus the local cash rate (a 3-month or call-money
+rate). \emph{Currencies:} the
+return of a 1-month forward purchase of the currency against the US dollar, for the euro, pound, yen, Swiss franc,
+Canadian, Australian and New Zealand dollars and the Swedish krona. Most forwards start in 1989, and the euro
+starts in 1999; we have no Deutsche Mark forwards. Hong Kong has no currency position, because its currency is
+pegged to the dollar. \emph{Bonds:} 10-year government bond futures for the United States, Germany, the United
+Kingdom, Japan and Canada. For Australia, Switzerland, Denmark and Sweden, and before a future starts, we
+compute the return from the 10-year yield with a duration approximation; where both exist, the two returns have a
+correlation of 0.91 to 0.99. \emph{Short rates:} 3-month interest-rate futures for the United States, the United
+Kingdom, the euro area (from 1999), Canada, Australia, New Zealand and Switzerland. Contracts on LIBOR-type rates
+are joined to their successors (SOFR, SONIA, CORRA, SARON) when the old contracts end.
+
+\paragraph{Samples.} The paper's sample is 1970--2016. Our business-cycle forecasts start in 1990, so our
+replication window is 1990--2016. The period from 2017 to \OosEnd{} (\OosMonths{} months) is out of sample: we fixed
+every choice of method on 1990--2016 and then applied it to the new data without change.
 
 % ---------------------------------------------------------------------------------------------------------
 \section{Method}
 \subsection{Macro momentum portfolios}
-\todo{Sign table (Exhibit 1 of the paper); long-short and directional weights; 36-month risk model; 10\% target
-volatility; the 32 portfolios and their composites; timing: weights at the end of month $t$ earn the return of month
-$t+1$.}
+We follow the construction of the paper.
+
+\paragraph{Step 1: signals and signs.} Each signal is a 1-year change (Section~\ref{sec:data}). Table~\ref{tab:signs}
+gives the direction of the trade for each signal and asset class, from Exhibit~1 of the paper. For example, when
+the growth forecast of a country rises, the strategy buys its equities and its currency, and sells its bonds and
+its short-rate futures. Growth and inflation have opposite signs for equities, so we build a growth portfolio and
+an inflation portfolio and average them into the business-cycle theme.
+
+\begin{table}[!htbp]\centering
+\caption{Sign of the position when the measure rises ($+$ = long, $-$ = short). From Exhibit~1 of the paper.}
+\label{tab:signs}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Measure (1-year change) & Equities & Currencies & Bonds & Short rates \\
+\midrule
+Growth forecast & $+$ & $+$ & $-$ & $-$ \\
+Inflation forecast & $-$ & $+$ & $-$ & $-$ \\
+Trade: depreciation of the currency & $+$ & $-$ & $-$ & $-$ \\
+Monetary: rise in the 2-year yield & $-$ & $+$ & $-$ & $-$ \\
+Risk sentiment: equity return & $+$ & $+$ & $-$ & $-$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Step 2: two portfolios for each signal and asset class.} Let $s_{i,t}$ be the signal of country $i$ at
+the end of month $t$, with the sign of Table~\ref{tab:signs}, and let $\sigma_{i,t}$ be the volatility of the asset
+of country $i$, estimated from its last 36 monthly returns.
+\begin{itemize}
+\item The \emph{long-short} portfolio compares countries. It ranks the $N$ assets on the signal and holds
+  \[ w^{LS}_{i,t} \;\propto\; \frac{\operatorname{rank}(s_{i,t}) - \overline{\operatorname{rank}}}
+     {\operatorname{std}(\operatorname{rank})}\cdot\frac{1}{\sigma_{i,t}} . \]
+  The rank weights sum to zero: the portfolio is long the countries with the strongest signal and short those
+  with the weakest.
+\item The \emph{directional} portfolio looks at each country alone. It is long when the signal is positive and
+  short when it is negative, with the same risk in each position:
+  \[ w^{D}_{i,t} \;\propto\; \frac{\operatorname{sign}(s_{i,t})}{\sigma_{i,t}} . \]
+  For risk sentiment, the 12-month equity return is compared with the country's own average up to that date, not
+  with zero, because equity returns are positive on average.
+\end{itemize}
+An asset enters a portfolio when it has 36 months of returns and a signal. A portfolio needs at least three assets.
+
+\paragraph{Step 3: the same risk for every portfolio.} Each portfolio is scaled to a forecast volatility of 10\%
+a year. Let $\Sigma_t$ be the covariance matrix of the assets' last 36 monthly returns and $w_t$ the weights of
+Step 2. The forecast volatility is $\hat\sigma_t = \sqrt{12\, w_t' \Sigma_t w_t}$, and the final weights are
+$w_t \times 0.10/\hat\sigma_t$. The scaling uses data up to month $t$ only.
+
+\paragraph{Step 4: combine.} Four themes, four asset classes and two portfolio types give
+$4 \times 4 \times 2 = 32$ portfolios. The portfolio of an asset class is the equal-weight average of its 8
+portfolios; the portfolio of a theme is the average of its 8 portfolios; the aggregate is the average of all 32.
+Each average is scaled to 10\% forecast volatility again. In a month when a portfolio does not exist yet, the
+average uses those that exist.
+
+\paragraph{Timing.} Weights are set at the end of month $t$ with data that were public then. They earn the excess
+return of month $t+1$:
+\[ r^{p}_{t+1} = \sum_i w_{i,t}\, r_{i,t+1} . \]
+Our code has tests that check this timing and that no later data enter a weight.
+
+\paragraph{Performance measures.} The annual return is 12 times the mean monthly excess return. The annualised
+volatility is the standard deviation of monthly returns times $\sqrt{12}$. The Sharpe ratio is the first divided
+by the second. We do not subtract trading costs.
+
+\paragraph{Differences from the paper.} (i) The forecast data of the business-cycle theme (Section~\ref{sec:data}).
+(ii) The sample starts in 1990, not 1970. (iii) Our set of markets is smaller in some asset classes, because of
+data access: 8 currencies, 9 bond markets and 7 short-rate markets. (iv) The paper says that long-short weights are
+adjusted for volatility but does not give the formula; we divide by the asset's volatility. The results are almost
+the same without this step.
 
 \subsection{Price momentum benchmarks: TSMOM and XSMOM}\label{sec:benchmarks}
 Both benchmarks use one signal: the excess return of an asset over the last 12 months, $r_{i,t-12\to t}$. They differ
