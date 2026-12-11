@@ -79,41 +79,68 @@ sources are in Table~\ref{tab:data}.}\label{tab:markets}
 \small\input{tables/markets.tex}
 \end{table}
 
-\paragraph{Limits of our return data, and differences from the paper.} Table~\ref{tab:markets} compares our
-markets with the paper's. The set of markets is the same: 15 equity indices, 9 bond markets, 8 currencies and 7
-short-rate markets. The difference is in how far back each series goes, and in how some series are built.
+\paragraph{Why our return data differ from the paper's.} Table~\ref{tab:markets} compares our markets with the
+paper's. The set of markets is the same (15 equity indices, 9 bond markets, 8 currencies, 7 short-rate markets).
+The start dates and some constructions differ. One cause is behind most of the differences: the paper's author
+works at an asset manager with commercial databases (Datastream, Citi, Reuters), and we had Bloomberg, for which
+many series start around 1990, and free sources. For each difference we give the cause and the effect on our
+results.
 \begin{enumerate}
-\item \textbf{Our series start later.} Free and library sources do not reach back as far as the paper's
-  commercial sources. Most of our equity returns start in 1975 (the first year of the Ken French country
-  returns), not 1970. Our currency returns need a forward price, and our forwards start in 1989 (1984 for the
-  Australian dollar); the paper's currency returns start in 1971 to 1978. Several of our bond series start
-  around 1990. A few of our series start earlier than the paper's (Australian bonds, and equities in Hong Kong
-  and Sweden); this has no effect, because our sample starts in 1990.
-\item \textbf{The early 1990s have few markets.} A market enters a portfolio after 36 months of returns, and a
-  portfolio needs three markets. In January 1990 this rule admits \EligEqNinety{} equity markets and
-  \EligBdNinety{} bond markets, but only \EligFxNinety{} currency and \EligSrNinety{} short-rate market. Our
-  currency portfolios thus start in \FirstFx{} and our short-rate portfolios in \FirstSr. Before these dates the
-  aggregate holds equities and bonds only, and our ``1990s'' results for currencies and short rates cover a
-  shorter period than the paper's. By January 1995 the counts are \EligEqNinetyFive, \EligBdNinetyFive,
-  \EligFxNinetyFive{} and \EligSrNinetyFive.
-\item \textbf{No German series before the euro in two asset classes.} We have no Deutsche Mark forwards and no
-  Euromark interest-rate future. The euro and the Euribor future both start in 1999, so the largest European
-  market is absent from our currency and short-rate portfolios in the 1990s. The paper has both from 1971 and
-  1989.
-\item \textbf{Some returns are approximations.} Where no bond future exists (Australia, Switzerland, Denmark,
-  Sweden, and all markets before their future starts), the bond return comes from a duration formula on the
-  10-year yield. It leaves out convexity and roll-down. Where both exist, it has a correlation of 0.91 to 0.99
-  with the futures return. Equity excess returns exist only from the date of the local cash rate, which is the
-  cause of the late start of Italy (1978), the Netherlands (1982) and Japan (1985).
-\item \textbf{Mixed sources and gaps.} Spot exchange rates are New York noon rates and forwards are closing
-  prices, which adds noise of about 0.25\% a month to currency returns but no bias. Equity returns change source in
-  2001 (Ken French library to MSCI). Short-rate futures change contract when LIBOR-type rates end. Denmark's bond
-  series has a gap in 2008 and New Zealand's short-rate series a gap in 1997; each market leaves its portfolios
-  until it has 36 months of returns again.
+\item \textbf{Equities start in 1975, not 1970.}
+  \emph{Why:} the paper's index returns start with the MSCI country indices, at the end of 1969. Our returns before
+  2001 are the country returns of the Ken French data library, which are built from the same MSCI data but are
+  published only from January 1975 (Canada from 1977, New Zealand from 1988, Denmark from 1989). An excess return
+  also needs a local cash rate, and the free 3-month rate series start late for Italy (1978), the Netherlands
+  (1982) and Japan (1985). We do not know why the paper starts Hong Kong and Sweden in 1980, later than we do.
+  \emph{Effect:} none on the results. Our sample starts in 1990, and by then \EligEqNinety{} of the 15 markets have
+  the 36 months of returns that the risk model needs.
+\item \textbf{Currencies start in 1989, not 1971--1978.}
+  \emph{Why:} we define the currency return as the return of a 1-month forward contract, and our Bloomberg forward
+  prices start in January 1989 (Australian dollar: 1984). The floating exchange rates start in 1971--1973, so the
+  paper's start dates are those of the currencies themselves. Its return for the years without forward prices is
+  probably the spot return plus the difference between the two countries' interest rates, which is equal to the
+  forward return when covered interest parity holds; the paper does not say. We have the data for the same
+  calculation, but we have not done it yet.
+  \emph{Effect:} large in the early 1990s. A market needs 36 months of returns, so forwards that start in January
+  1989 give eligible currencies only from \FirstFx. In January 1990 only \EligFxNinety{} currency is eligible, and
+  a portfolio needs three. Our ``1990s'' currency results thus cover eight years, not ten.
+\item \textbf{No Deutsche Mark, and the euro-area interest-rate future starts in 1999, not 1989.}
+  \emph{Why:} our forward data have no Deutsche Mark series, and the Euromark future (the German 3-month contract
+  that came before the Euribor contract, listed in 1989) is not in our Bloomberg data. The paper joins the German
+  series to the euro series in 1999; we have only the part after 1999.
+  \emph{Effect:} the largest European market is absent from our currency and short-rate portfolios in the 1990s.
+  The short-rate portfolios then have few markets (three are needed), and they start in \FirstSr.
+\item \textbf{Bonds: several series start around 1990, not 1970--1987.}
+  \emph{Why:} the paper adds Datastream to Bloomberg, and Datastream has long histories of government bond
+  returns. We have Bloomberg only. A bond return needs a futures price or a 10-year yield, and our Bloomberg
+  10-year yields start in 1989 for Germany and Canada, 1990 for Sweden, 1993 for Denmark and 1994 for Switzerland.
+  The United Kingdom and Japan start with their futures contracts (1982 and 1985). For the United States and
+  Australia our yields go back further, so these two series start in 1970.
+  \emph{Effect:} in January 1990 only \EligBdNinety{} bond markets are eligible; by January 1995 there are
+  \EligBdNinetyFive.
+\item \textbf{Some bond returns are computed from yields, not from futures.}
+  \emph{Why:} Switzerland, Denmark and Sweden have no liquid 10-year bond future in our data, and the Australian
+  future is quoted as 100 minus the yield, so its price changes are not returns. For these four markets, and for
+  the months before a future starts, we compute the return from the 10-year yield and the duration of a 10-year
+  bond. \emph{Effect:} small. The formula leaves out convexity and roll-down, but where both returns exist their
+  correlation is 0.91 to 0.99.
+\item \textbf{Interest-rate futures: almost the same dates as the paper.}
+  \emph{Why:} these are exchange-traded contracts, and a series cannot start before the contract is listed. Both
+  data sets start near the listing dates, so six of the seven markets agree within one year.
+  \emph{Effect:} none, apart from the euro area (point 3). One more difference comes after the paper's sample: the
+  LIBOR-type contracts ended in 2021--2024, and we join them to their successors (SOFR, SONIA, SARON, CORRA).
+\item \textbf{Mixed sources and gaps.}
+  \emph{Why:} we joined the series that we could get. Spot exchange rates are New York noon rates (FRED) and
+  forwards are closing prices (Bloomberg). Equity returns change from the Ken French library to MSCI in 2001.
+  Bloomberg has no Danish 10-year yield for August to December 2008 and no New Zealand bank-bill price for
+  December 1997. \emph{Effect:} the timing difference adds noise of about 0.25\% a month to currency returns, but
+  no bias. After each gap the market leaves its portfolios until it has 36 months of returns again (Denmark until
+  2012).
 \end{enumerate}
-We expect these limits to add noise to our results for the 1990s, more than to change their direction: fewer
-markets give less diversification in each portfolio. They do not affect the signals of the trade, monetary and
-risk-sentiment themes, which start in 1967 to 1972. We did not test how the results change with the paper's longer
+In summary, the 36-month rule turns a late start of the data into a late start of the portfolios. In 1990 and 1991
+the aggregate holds equities and bonds only (\EligEqNinety{} and \EligBdNinety{} markets); by January 1995 the
+counts are \EligEqNinetyFive, \EligBdNinetyFive, \EligFxNinetyFive{} and \EligSrNinetyFive. This adds noise to our
+1990s results for currencies and short rates. We did not test how much, because that needs the paper's longer
 series.
 
 \paragraph{Business-cycle signal.} The paper uses forecasts from Consensus Economics and the OECD\footnote{Consensus Economics is
@@ -190,34 +217,58 @@ Risk sentiment & 1-year excess return of the equity market & Datastream &
 \end{tabular}
 \end{table}
 
-\paragraph{Are our signals the same as the paper's?} The definitions are the same: each signal is the 1-year change
-that Exhibit~1 of the paper names, with the same signs. The data sources differ, and so do some details of the
-construction (Table~\ref{tab:signs}).
+\paragraph{Why our signals differ from the paper's.} The definitions are the same: each signal is the 1-year
+change that Exhibit~1 of the paper names, with the same signs. The sources differ (Table~\ref{tab:signs}). For each
+theme we give the difference, its cause and its effect.
 \begin{enumerate}
-\item \textbf{Business cycle: the largest difference.} The paper uses Consensus Economics and the OECD. We share
-  the OECD, but we replace Consensus Economics with the IMF and three surveys. The paper does not say how it
-  combines its two sources; we assume that Consensus Economics is its main source from 1990, when that survey
-  starts. Our construction of a 12-month-ahead forecast from calendar-year forecasts is our own; the paper does not
-  give its horizon. The IMF and the OECD publish two times a year, so our signal changes less often than a signal
-  from a monthly survey.
-\item \textbf{International trade: a different basket.} The paper measures the currency against an export-weighted
-  basket. The BIS index weights trading partners by both imports and exports. The BIS index is also a monthly
-  average, not a month-end value, and we use it with a lag of one month because of its publication date. Our
-  series is positive for an appreciation, so our code uses the opposite signs to Table~\ref{tab:signs}; the
-  positions are the same.
-\item \textbf{Monetary policy: the same source, a shorter history.} Our 2-year yields are from Bloomberg, as in the
-  paper, but they are complete only from 1992. Before 1992, and for Hong Kong, we use the 1-year change in the
-  3-month rate. The signal at the start of our sample (1990--1991) is thus built on a different rate. New
-  Zealand's 2-year yield has gaps that we fill with the 2-year swap rate.
-\item \textbf{Risk sentiment: a different index provider.} The paper takes equity returns from Datastream; ours
-  are MSCI and Ken French library returns. Both are broad country indices, so we expect this difference to be
-  small. The paper does not say how the directional portfolio decides between long and short for this theme; we
-  compare the 12-month return with the country's own average up to that date.
-\item \textbf{The euro area.} Before 1999 our euro-area signals are those of Germany.
+\item \textbf{Business cycle: a different kind of forecast. This is the difference that matters.}
+  \emph{Why:} Consensus Economics is a commercial survey and we had no licence. It asks private forecasters each
+  month, so a forecast is at most a few weeks old. Its first survey is from October 1989, so the paper's OECD data
+  must cover the years before that; the paper does not say how it joins the two. The free forecasts with a long
+  history for all our countries are those of the IMF and the OECD. Each is published two times a year and is
+  prepared some weeks before publication, so the forecast in our signal is 2.5 months old on average. Free surveys
+  exist for three economies only (United States, United Kingdom from 2010, euro area from 1999), and we add them.
+  A second difference is ours by necessity: all these sources forecast calendar years, so we build a
+  12-month-ahead forecast as a weighted average of the forecasts for this year and next year. The paper does not
+  give its method.
+  \emph{Effect:} large. A signal that updates two times a year reacts late to news, and markets move before the
+  forecasts do (Section~\ref{sec:bc}). This is the one theme that does not replicate.
+\item \textbf{International trade: a different currency basket.}
+  \emph{Why:} the paper's export-weighted index comes from Datastream, which we did not have. The BIS narrow
+  index is the free index that starts early enough (1964) and covers all our countries. Its weights use imports
+  and exports, not exports only. It is a monthly average, not a month-end value, and it is published about three
+  weeks after the month, so at the end of month $t$ we use the index of month $t-1$ to avoid look-ahead. Our series
+  is positive for an appreciation, the opposite of the paper's, so our code reverses the signs; the positions are
+  the same as in Table~\ref{tab:signs}.
+  \emph{Effect:} small. Over one year a currency moves in a similar way against each sensible basket of trading
+  partners, and the theme earns almost the same as in the paper.
+\item \textbf{Monetary policy: the same source and the same rule.}
+  \emph{Why:} Bloomberg has 2-year yields for few countries before the early 1990s, because many governments had
+  no regular 2-year bond. We use the 2-year yield from 1992 and the 3-month rate before, which is the rule that
+  our notes on the paper record. Some of our 2-year series start after 1992 (for example Switzerland, the
+  Netherlands and Sweden in 1994--1995); these countries stay on the 3-month rate until then. Hong Kong has no
+  2-year yield and uses the 3-month rate in all months. New Zealand's 2-year yield has 63 missing months, which we
+  fill with the 2-year swap rate.
+  \emph{Effect:} small. Both rates measure the same thing, a change in the expected policy rate.
+\item \textbf{Risk sentiment: a different data provider, the same indices.}
+  \emph{Why:} the paper takes equity returns from Datastream. Ours are the MSCI indices, direct from 2001 and
+  through the Ken French library before that. The directional portfolio compares the 12-month return with the
+  country's own average up to that date, not with zero, because equity returns are positive on average; our notes
+  on the paper record the same rule.
+  \emph{Effect:} small. Broad country indices from different providers have almost the same returns.
+\item \textbf{The euro area uses German signals.}
+  \emph{Why:} there are no euro-area forecasts before the euro, so the business-cycle signal of the euro area is
+  Germany's before 1999 and its own from 1999. For the other three themes our data have no euro-area index (trade
+  index, 2-year yield, equity index), so the euro-area signal is Germany's in all months. The paper uses the
+  Deutsche Mark before 1999; it does not say which series it uses after.
+  \emph{Effect:} none before 1999, because we have no euro-area asset then (Table~\ref{tab:markets}). From 1999 it
+  affects two positions only, the euro and the Euribor future, which follow German and not euro-area trade,
+  monetary and risk-sentiment signals.
 \end{enumerate}
-The three themes that use market prices replicate closely (Section~\ref{sec:replication}), which suggests that the
-differences in points 2 to 4 are not important. The business-cycle theme does not, which is consistent with
-point 1 (Section~\ref{sec:bc}).
+The three themes with signals from market prices earn within 0.3 percentage points a year of the paper's numbers
+(Section~\ref{sec:replication}), so the differences in points 2 to 4 do not seem to matter. The business-cycle
+theme is the one with a different kind of input, and it is the one that fails. This is consistent with point 1,
+but it is not a proof: that needs the paper's forecast data.
 
 \paragraph{Step 2: two portfolios for each signal and asset class.} Let $s_{i,t}$ be the signal of country $i$ at
 the end of month $t$, with the sign of Table~\ref{tab:signs}, and let $\sigma_{i,t}$ be the volatility of the asset
