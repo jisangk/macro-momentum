@@ -116,14 +116,17 @@ question ``does macro information add to price momentum?''.
 % ---------------------------------------------------------------------------------------------------------
 \section{Replication, 1990--2016}
 Table~\ref{tab:replication} compares each composite portfolio with Exhibit~3 of the paper. The aggregate earns
-\AggRet\% a year with a Sharpe ratio of \AggSharpe{} ($t=\AggT$); its correlation with US equities is \CorrUsEq.
+\AggRet\% a year with an annualised volatility of \AggVol\% and a Sharpe ratio of \AggSharpe{} ($t=\AggT$); its correlation is \CorrUsEq{} with US equities and \CorrUsBd{} with US 10-year bonds
+(Table~\ref{tab:corr} gives the correlations of every strategy).
 The business-cycle theme earns \BcRet\% (Sharpe ratio \BcSharpe): it is the one theme that does not replicate
 (Section~\ref{sec:bc}). \todo{Discussion.}
 
 \begin{table}[!htbp]\centering
-\caption{Annual excess return (\%) of the composite portfolios, against Exhibit~3 of the paper.}
+\caption{Annual excess return (\%) of the composite portfolios, against Exhibit~3 of the paper. Vol.\ = realised
+annualised volatility (\%): standard deviation of monthly returns $\times\sqrt{12}$. The paper reports volatility
+for the aggregate only (10.7\%).}
 \label{tab:replication}
-\tab{replication_composites}
+\resizebox{\textwidth}{!}{\input{tables/replication_composites.tex}}
 \end{table}
 
 \begin{figure}[!htbp]\centering
@@ -135,6 +138,13 @@ The business-cycle theme earns \BcRet\% (Sharpe ratio \BcSharpe): it is the one 
 \caption{Sharpe ratio of the 32 portfolios, 1990--2016. L-S = long-short, Dir.\ = directional.}
 \label{tab:thirtytwo}
 \tab{replication_32}
+\end{table}
+
+\begin{table}[!htbp]\centering
+\caption{Realised annualised volatility (\%) of the 32 portfolios, 1990--2016. Each portfolio is scaled to a
+forecast volatility of 10\%; the table shows what it realised.}
+\label{tab:thirtytwovol}
+\tab{replication_32_vol}
 \end{table}
 
 % ---------------------------------------------------------------------------------------------------------
@@ -173,7 +183,14 @@ wide: ten years cannot separate ``no alpha'' from ``ten weak years''. Which asse
 \end{figure}
 
 \begin{table}[!htbp]\centering
-\caption{Annual excess return (\%) and Sharpe ratio, in and out of sample.}\label{tab:oosperf}
+\caption{Correlation of monthly excess returns with equity and bond markets. US = the US equity index or the US 10-year government bond; All = the equal-weight
+average of all markets in our data.}\label{tab:corr}
+\resizebox{\textwidth}{!}{\input{tables/correlations.tex}}
+\end{table}
+
+\begin{table}[!htbp]\centering
+\caption{Annual excess return (\%), realised annualised volatility (\%) and Sharpe ratio, in and out of
+sample.}\label{tab:oosperf}
 \tab{oos_performance}
 \end{table}
 
