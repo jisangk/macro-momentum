@@ -452,22 +452,27 @@ def extension_3(fresh):
         number(f"DecayAlpha{tag}", decay.loc[n, ("alpha", "aggregate")])
         number(f"DecayT{tag}", decay.loc[n, ("t_alpha", "aggregate")])
 
+    # the chart leaves out the risk-sentiment theme (a price signal) and stops at 9 months: the later values are
+    # near zero and noisy (the table keeps every delay and both aggregates)
     fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.9))
-    d = decay.loc[:12]
-    for c in PAPER_THEMES:
+    d = decay.loc[:9]
+    for c in [c for c in PAPER_THEMES if c != "risk_sentiment"]:
         axes[0].plot(d.index, d["sharpe", c], color=COLOR[c], marker="o", ms=3, label=LABEL[c])
-    axes[0].plot(d.index, d["sharpe", "aggregate"], color=INK, marker="o", ms=3, lw=2.2, label="Aggregate")
+    axes[0].plot(d.index, d["sharpe", "aggregate_ex_risk"], color=INK, marker="o", ms=3, lw=2.2,
+                 label="Aggregate, 3 themes")
     axes[0].set_title("Sharpe ratio")
-    axes[0].legend(fontsize=7.5, loc="upper right")
-    axes[1].plot(d.index, d["alpha", "aggregate"], color=INK, marker="o", ms=3, lw=2.2, label="Aggregate")
-    axes[1].plot(d.index, d["alpha", "aggregate_ex_risk"], color=ORANGE, marker="o", ms=3,
-                 label="Ex risk sentiment")
+    axes[0].legend(fontsize=7, loc="lower left", ncol=2, columnspacing=1.0, handlelength=1.4)
+    axes[0].set_ylim(-0.42, 0.92)
+    axes[1].set_ylim(-2.6, 7.4)
+    axes[1].plot(d.index, d["alpha", "aggregate_ex_risk"], color=INK, marker="o", ms=3, lw=2.2)
+    for n, r in d.iterrows():
+        axes[1].annotate(f"t = {r['t_alpha', 'aggregate_ex_risk']:.1f}", (n, r["alpha", "aggregate_ex_risk"]),
+                         textcoords="offset points", xytext=(4, 5), fontsize=6.5, color="#555555")
     axes[1].set_title("Alpha vs own TSMOM + XSMOM, % a year")
-    axes[1].legend(fontsize=7.5, loc="upper right")
     for ax in axes:
         ax.axhline(0, color="#666666", lw=0.8)
         ax.set_xlabel("age of the signal when traded (months)")
-        ax.set_xticks([0, 1, 2, 3, 4, 5, 6, 9, 12])
+        ax.set_xticks([0, 1, 2, 3, 4, 5, 6, 9])
     save(fig, "decay")
 
 
