@@ -71,6 +71,51 @@ Short rates (7) & 3-month interest-rate futures & Bloomberg & 1986 \\
 \end{tabular}
 \end{table}
 
+\begin{table}[!htbp]\centering
+\caption{Markets and first year of return data: ours against the paper. ``--'' = the market is not traded. The
+euro is in the row of Germany (the paper uses the Deutsche Mark before 1999). Sources of the paper: Bloomberg
+(equities), Bloomberg and Datastream (bonds), Citi and Reuters (currencies), IFS (interest-rate futures). Our
+sources are in Table~\ref{tab:data}.}\label{tab:markets}
+\small\input{tables/markets.tex}
+\end{table}
+
+\paragraph{Limits of our return data, and differences from the paper.} Table~\ref{tab:markets} compares our
+markets with the paper's. The set of markets is the same: 15 equity indices, 9 bond markets, 8 currencies and 7
+short-rate markets. The difference is in how far back each series goes, and in how some series are built.
+\begin{enumerate}
+\item \textbf{Our series start later.} Free and library sources do not reach back as far as the paper's
+  commercial sources. Most of our equity returns start in 1975 (the first year of the Ken French country
+  returns), not 1970. Our currency returns need a forward price, and our forwards start in 1989 (1984 for the
+  Australian dollar); the paper's currency returns start in 1971 to 1978. Several of our bond series start
+  around 1990. A few of our series start earlier than the paper's (Australian bonds, and equities in Hong Kong
+  and Sweden); this has no effect, because our sample starts in 1990.
+\item \textbf{The early 1990s have few markets.} A market enters a portfolio after 36 months of returns, and a
+  portfolio needs three markets. In January 1990 this rule admits \EligEqNinety{} equity markets and
+  \EligBdNinety{} bond markets, but only \EligFxNinety{} currency and \EligSrNinety{} short-rate market. Our
+  currency portfolios thus start in \FirstFx{} and our short-rate portfolios in \FirstSr. Before these dates the
+  aggregate holds equities and bonds only, and our ``1990s'' results for currencies and short rates cover a
+  shorter period than the paper's. By January 1995 the counts are \EligEqNinetyFive, \EligBdNinetyFive,
+  \EligFxNinetyFive{} and \EligSrNinetyFive.
+\item \textbf{No German series before the euro in two asset classes.} We have no Deutsche Mark forwards and no
+  Euromark interest-rate future. The euro and the Euribor future both start in 1999, so the largest European
+  market is absent from our currency and short-rate portfolios in the 1990s. The paper has both from 1971 and
+  1989.
+\item \textbf{Some returns are approximations.} Where no bond future exists (Australia, Switzerland, Denmark,
+  Sweden, and all markets before their future starts), the bond return comes from a duration formula on the
+  10-year yield. It leaves out convexity and roll-down. Where both exist, it has a correlation of 0.91 to 0.99
+  with the futures return. Equity excess returns exist only from the date of the local cash rate, which is the
+  cause of the late start of Italy (1978), the Netherlands (1982) and Japan (1985).
+\item \textbf{Mixed sources and gaps.} Spot exchange rates are New York noon rates and forwards are closing
+  prices, which adds noise of about 0.25\% a month to currency returns but no bias. Equity returns change source in
+  2001 (Ken French library to MSCI). Short-rate futures change contract when LIBOR-type rates end. Denmark's bond
+  series has a gap in 2008 and New Zealand's short-rate series a gap in 1997; each market leaves its portfolios
+  until it has 36 months of returns again.
+\end{enumerate}
+We expect these limits to add noise to our results for the 1990s, more than to change their direction: fewer
+markets give less diversification in each portfolio. They do not affect the signals of the trade, monetary and
+risk-sentiment themes, which start in 1967 to 1972. We did not test how the results change with the paper's longer
+series.
+
 \paragraph{Business-cycle signal.} The paper uses forecasts from Consensus Economics\footnote{Consensus Economics is
 a commercial survey of private forecasters, published each month, with a history from 1989. It is sold under
 licence (for example, as an add-on to LSEG Datastream), and we did not have access to it. Our sources are free, but
@@ -175,8 +220,8 @@ volatility is the standard deviation of monthly returns times $\sqrt{12}$. The S
 by the second. We do not subtract trading costs.
 
 \paragraph{Differences from the paper.} (i) The forecast data of the business-cycle theme (Section~\ref{sec:data}).
-(ii) The sample starts in 1990, not 1970. (iii) Our set of markets is smaller in some asset classes, because of
-data access: 8 currencies, 9 bond markets and 7 short-rate markets. (iv) The paper says that long-short weights are
+(ii) The sample starts in 1990, not 1970. (iii) We trade the same markets as the paper, but several of
+our return series start later (Table~\ref{tab:markets}). (iv) The paper says that long-short weights are
 adjusted for volatility but does not give the formula; we divide by the asset's volatility. The results are almost
 the same without this step.
 

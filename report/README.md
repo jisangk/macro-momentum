@@ -24,6 +24,7 @@ Run it on a computer that can reach www.aqr.com: only then is the AQR table (app
 
 | Section of `main.tex` | Tables | Figures | Notebook with the same analysis |
 |---|---|---|---|
+| Data | `markets` (ours against the paper's exhibit of markets) | | none |
 | Replication | `replication_composites`, `replication_32`, `replication_32_vol` | `replication_vs_paper` | `01_portfolios` |
 | Extension 1: alpha, 1990-2016 | `alpha_insample`, `reg_aggregate` (stargazer) | `alpha_intervals` | `02_extension_alpha` |
 | Extension 2: 2017-present | `oos_performance`, `correlations`, `alpha_samples`, `alpha_oos`, `oos_years`, `reg_themes`, `reg_asset_classes` (stargazer) | `cumulative`, `alpha_intervals` | `02_extension_alpha` |

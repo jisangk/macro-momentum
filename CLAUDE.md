@@ -167,6 +167,9 @@ the gap; a real test needs Consensus Economics data.
 5. Later (after the method is fixed): 2017-2026 out-of-sample check, including the COVID period (Mar 2020 - Dec 2021).
 
 ## Known data limits (details in each data README)
+- Markets: the same set as the paper (15 equities, 9 bonds, 8 currencies, 7 short rates), but later starts
+  (`report/tables/markets.tex`). With the 36-month rule, currency portfolios start 1992-01 and short-rate portfolios
+  1992-07; in 1990-91 the aggregate holds equities and bonds only (1 eligible currency and short-rate market in 1990-01).
 - P4: signal starts 1990-02 (IMF usable from 1990-06; earlier months OECD only). Hong Kong uses the IMF only and
   loses 29 CPI months to the break rule (1992-93, 1998-99), probably real moves, not redefinitions. DE CPI 2003-04 and
   GB CPI 2004 gaps are real measure changes.

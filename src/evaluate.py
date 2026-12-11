@@ -27,6 +27,18 @@ PAPER_FULL_SHARPE = pd.Series({"equities": 0.7, "currencies": 0.6, "bonds": 0.5,
                                "aggregate": 1.2})
 
 
+# First year of return data in the paper, by market (the paper's exhibit of markets and data sources, as supplied by
+# the team on 11 Dec 2026). None = the paper does not trade that market. EA = the paper's "Europe (Euribor)" row.
+PAPER_MARKET_START = {
+    "AU": (1970, 1986, 1972, 1989), "CA": (1970, 1970, 1972, 1991), "DK": (1980, 1985, None, None),
+    "FR": (1970, None, None, None), "DE": (1970, 1970, 1971, None), "HK": (1980, None, None, None),
+    "IT": (1970, None, None, None), "JP": (1970, 1980, 1971, None), "NL": (1970, None, None, None),
+    "NZ": (1988, None, 1978, 1991), "ES": (1970, None, None, None), "SE": (1980, 1987, 1978, None),
+    "CH": (1975, 1981, 1971, 1991), "GB": (1970, 1970, 1971, 1988), "US": (1970, 1970, None, 1987),
+    "EA": (None, None, None, 1989)}                # order: equities, bonds, currencies, short_rates
+PAPER_MARKET_SOURCE = ("Bloomberg", "Bloomberg, Datastream", "Citi, Reuters", "IFS")
+
+
 def stats(r):
     """Annualised mean and volatility (decimals), Sharpe, t-stat of the mean (= Sharpe x sqrt(years)), months."""
     r = r.dropna()

@@ -121,6 +121,47 @@ def sub(r, period):
     return r.loc[period[0]:period[1]]
 
 
+# ------------------------------------------------------------------------------------------- data coverage
+COUNTRY = {"AU": "Australia", "CA": "Canada", "DK": "Denmark", "FR": "France", "DE": "Germany", "HK": "Hong Kong",
+           "IT": "Italy", "JP": "Japan", "NL": "Netherlands", "NZ": "New Zealand", "ES": "Spain", "SE": "Sweden",
+           "CH": "Switzerland", "GB": "United Kingdom", "US": "United States", "EA": "Euro area (Euribor)"}
+MARKET_ORDER = ["equities", "bonds", "currencies", "short_rates"]        # column order of the paper's exhibit
+
+
+def data_coverage():
+    """The paper's table of markets and first years, with our first year of return data next to it."""
+    from portfolio import RiskModel, asset_returns
+    r = load_returns()
+    r = r.assign(country=np.where((r.asset_class == "currencies") & (r.country == "EA"), "DE", r.country))
+    first = r.groupby(["asset_class", "country"]).month_end.min().dt.year       # the euro is in Germany's row
+    rows, n_ours, n_paper = [], [0] * 4, [0] * 4
+    for c, name in COUNTRY.items():
+        if c == "EA":
+            rows.append("---")
+        row = [name]
+        for k, ac in enumerate(MARKET_ORDER):
+            ours, paper = first.get((ac, c)), ev.PAPER_MARKET_START[c][k]
+            n_ours[k] += ours is not None
+            n_paper[k] += paper is not None
+            row += [str(int(ours)) if ours is not None else "--", str(paper) if paper is not None else "--"]
+        rows.append(row)
+    rows += ["---", ["Markets"] + [str(v) for pair in zip(n_ours, n_paper) for v in pair]]
+    write_table("markets", rows, [""] + ["Ours", "Paper"] * 4,
+                groups=[("", 1), ("Equity indices", 2), ("Government bonds", 2), ("Currencies", 2),
+                        ("Interest-rate futures", 2)])
+
+    # when can each asset class be traded? (3 markets with 36 months of returns)
+    rets = asset_returns()
+    elig = RiskModel(rets).eligible
+    tag = {"equities": "Eq", "bonds": "Bd", "currencies": "Fx", "short_rates": "Sr"}
+    for ac in MARKET_ORDER:
+        e = elig[[c for c in rets.columns if c.startswith(ac + ":")]].sum(axis=1)
+        start = e[e >= 3].index.min() + pd.offsets.MonthEnd(1)                  # first month of returns
+        number(f"First{tag[ac]}", f"{start:%B %Y}")
+        number(f"Elig{tag[ac]}Ninety", f"{int(e.loc['1990-01-31'])}")
+        number(f"Elig{tag[ac]}NinetyFive", f"{int(e.loc['1995-01-31'])}")
+
+
 # --------------------------------------------------------------------------------------------- replication
 def replication(macro):
     comp = {c: macro[c, "ALL", "ALL"] for c in ACS}
@@ -511,6 +552,7 @@ def main(fresh=False):
                       **{f"{a}_ex_risk": macro_ex[a, "ALL", "ALL"] for a in ACS}})
     PM = pd.DataFrame({f"{a}_{s}": pm[a, s] for a, s in pm.columns})
 
+    data_coverage()
     replication(macro)
     extensions_1_2(Y, PM)
     regression_tables(Y, PM)
